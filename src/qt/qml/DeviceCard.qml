@@ -19,7 +19,7 @@ Rectangle {
         title: status.output
         subtitle: status.text
         name: status.outputIcon
-        onActivated: nav.open(prefs.profiles ? "profiles" : "settings:audio")
+        onActivated: prefs.profiles ? settings.profileMenu() : nav.open("settings:audio")
         Label {
             text: status.load
             visible: text

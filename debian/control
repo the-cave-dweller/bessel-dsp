@@ -57,6 +57,7 @@ Depends: ${shlibs:Depends},
          qml6-module-qtquick-templates,
          qml6-module-qtquick-window,
          qt6-qpa-plugins,
+         qt6-svg-plugins,
          qt6-wayland,
          pulseaudio | pipewire-pulse
 Recommends: xdg-desktop-portal
