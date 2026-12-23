@@ -1,5 +1,5 @@
 // Headphone correction: from a measured frequency response and a target
-// curve to a short set of filters, and those as a ViPER-DDC file (.vdc),
+// curve to a short set of filters, and those as a DDC file (.vdc),
 // which is what the DDC effect plays.
 #pragma once
 #include <string>

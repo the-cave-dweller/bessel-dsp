@@ -50,24 +50,24 @@ Column {
         }
     }
     Card {
-        title: T.x_vbass
+        title: T.x_magma
         name: "woofer"
-        key: "vbass_enable"
+        key: "magma_enable"
         Rows {
             Modes {
-                key: "vbass_mode"
-                modes: [{ text: T.x_vbass_natural, about: T.x_vbass_natural_text }, { text: T.x_vbass_pure, about: T.x_vbass_pure_text },
-                        { text: T.x_vbass_sub, about: T.x_vbass_sub_text }]
+                key: "magma_mode"
+                modes: [{ text: T.x_magma_velvet, about: T.x_magma_velvet_text }, { text: T.x_magma_granite, about: T.x_magma_granite_text },
+                        { text: T.x_magma_abyss, about: T.x_magma_abyss_text }]
             }
-            Knob { key: "vbass_gain"; title: T.x_gain; from: 3.5; to: 20.5; unit: " dB"; step: 0.5 }
+            Knob { key: "magma_gain"; title: T.x_gain; from: 3.5; to: 20.5; unit: " dB"; step: 0.5 }
             SliderRow {
-                key: "vbass_freq"
-                title: T.x_vbass_freq
+                key: "magma_freq"
+                title: T.x_magma_freq
                 from: 15
                 to: 150
                 unit: "Hz"
                 digits: 0
-                enabled: dsp.vbass_mode !== 2 // the subwoofer has its own fixed frequencies
+                enabled: dsp.magma_mode !== 2 // Abyss has its own fixed frequencies
             }
         }
     }
@@ -78,8 +78,8 @@ Column {
         Rows {
             Modes {
                 key: "clarity_mode"
-                modes: [{ text: T.x_clarity_natural, about: T.x_clarity_natural_text }, { text: T.x_clarity_ozone, about: T.x_clarity_ozone_text },
-                        { text: T.x_clarity_xhifi, about: T.x_clarity_xhifi_text }]
+                modes: [{ text: T.x_clarity_edge, about: T.x_clarity_edge_text }, { text: T.x_clarity_breeze, about: T.x_clarity_breeze_text },
+                        { text: T.x_clarity_prism, about: T.x_clarity_prism_text }]
             }
             Knob { key: "clarity_gain"; title: T.x_gain; from: 0; to: 14.5; unit: " dB"; step: 0.5 }
         }

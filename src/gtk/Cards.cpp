@@ -354,9 +354,9 @@ GtkWidget* modes(const std::string& key, const std::vector<Mode>& all)
 
 GtkWidget* bassFrequency()
 {
-    GtkWidget* r = sliderRow(dsp(), "vbass_freq", {t("x_vbass_freq"), 15, 150, "Hz", 0});
-    // The subwoofer has its own fixed frequencies.
-    return dsp().bind(r, {"vbass_mode"}, [r] { gtk_widget_set_sensitive(r, dsp().num("vbass_mode") != 2); });
+    GtkWidget* r = sliderRow(dsp(), "magma_freq", {t("x_magma_freq"), 15, 150, "Hz", 0});
+    // Abyss has its own fixed frequencies.
+    return dsp().bind(r, {"magma_mode"}, [r] { gtk_widget_set_sensitive(r, dsp().num("magma_mode") != 2); });
 }
 
 GtkWidget* cards()
@@ -391,12 +391,12 @@ GtkWidget* cards()
                bandPreference({"compander_response", 7, t("compander_enable"), compander,
                                [](const Bands& b, const std::vector<double>& at) { return engineCurve("comp", 0, b.freqs, b.gains, at); }, {}, false})}}),
         card({t("bass_enable"), "speaker", "bass_enable", {sliderRow(dsp(), "bass_max_gain", {t("bass_max_gain"), 3, 15, "dB"})}}),
-        card({t("x_vbass"), "woofer", "vbass_enable",
-              {modes("vbass_mode", {{"x_vbass_natural", "x_vbass_natural_text"}, {"x_vbass_pure", "x_vbass_pure_text"}, {"x_vbass_sub", "x_vbass_sub_text"}}),
-               knob(dsp(), "vbass_gain", {t("x_gain"), 3.5, 20.5, " dB", 1, 0.5}), bassFrequency()}}),
+        card({t("x_magma"), "woofer", "magma_enable",
+              {modes("magma_mode", {{"x_magma_velvet", "x_magma_velvet_text"}, {"x_magma_granite", "x_magma_granite_text"}, {"x_magma_abyss", "x_magma_abyss_text"}}),
+               knob(dsp(), "magma_gain", {t("x_gain"), 3.5, 20.5, " dB", 1, 0.5}), bassFrequency()}}),
         card({t("x_clarity"), "spark", "clarity_enable",
               {modes("clarity_mode",
-                     {{"x_clarity_natural", "x_clarity_natural_text"}, {"x_clarity_ozone", "x_clarity_ozone_text"}, {"x_clarity_xhifi", "x_clarity_xhifi_text"}}),
+                     {{"x_clarity_edge", "x_clarity_edge_text"}, {"x_clarity_breeze", "x_clarity_breeze_text"}, {"x_clarity_prism", "x_clarity_prism_text"}}),
                knob(dsp(), "clarity_gain", {t("x_gain"), 0, 14.5, " dB", 1, 0.5})}}),
         card({t("eq_enable"), "equalizer", "eq_enable",
               {listRow(dsp(), "eq_filter_type", t("eq_filter_type"), [] {

@@ -11,16 +11,16 @@ const double kPi = 3.14159265358979323846;
 const double kGlideSeconds = 0.030;
 const double kFadeSeconds = 1.0;    // of the added bass
 const double kCrossSeconds = 0.020; // between dry and processed
-const double kWarmSeconds = 0.010;  // over the longest delay, the 5 ms of XHiFi
+const double kWarmSeconds = 0.010;  // over the longest delay, the 5 ms of Prism
 const unsigned kChunk = 64;         // frames of a cross-fade done at once
 
 const double kBassQ = 0.53;
 const double kSubLowQ = 0.6;
-// The gain of the Subwoofer cannot reach 0: its cut at 80 Hz would be infinite.
+// The gain of Abyss cannot reach 0: its cut at 80 Hz would be infinite.
 const double kSubLeastGain = 0.5;
 
-// Pure Bass+ thins the bass of the main signal with a first-order shelf. The
-// corners, in Hz, are a fit to the documented response at 48 kHz.
+// Granite thins the bass of the main signal with a first-order shelf. The
+// corners, in Hz, are a fit to the response it is meant to have at 48 kHz.
 const double kShelfZero = 216, kShelfPole = 831.6, kShelfLevelDb = -2.35;
 const double kBassLag = 31.0 / 48000;
 // Its roll-off of the last kilohertz: half of a symmetric filter, least
@@ -148,7 +148,7 @@ void Enhancer::Bass::start()
     gate.running = gate.wanted;
     gate.mix = 0;
     gate.warm = (unsigned)(kWarmSeconds * rate);
-    // The Subwoofer replaces the whole signal, so its slow fade-in is the
+    // Abyss replaces the whole signal, so its slow fade-in is the
     // cross-fade itself; the other modes fade the bass they add.
     gate.rise = gate.running == 2 ? fadeStep : gate.fall;
     fade = 0;
@@ -204,7 +204,7 @@ void Enhancer::Bass::add(float* s, unsigned frames)
 }
 
 template <bool Moving>
-void Enhancer::Bass::subwoofer(float* s, unsigned frames)
+void Enhancer::Bass::abyss(float* s, unsigned frames)
 {
     Svf a = peak44, b = peak80, c = low;
     SvfTuning ta, tb;
@@ -249,7 +249,7 @@ void Enhancer::Bass::render(float* s, unsigned frames)
     // A change of mode may bring a gain that is meant for the next one, which
     // this one can take as well while it fades out.
     if (gate.running == 2) {
-        gain.settled() ? subwoofer<false>(s, frames) : subwoofer<true>(s, frames);
+        gain.settled() ? abyss<false>(s, frames) : abyss<true>(s, frames);
     } else {
         const bool moving = fade < 1 || !gain.settled() || !corner.settled();
         if (gate.running == 1)
@@ -327,7 +327,7 @@ void Enhancer::Clarity::natural(float* s, unsigned frames)
 }
 
 template <bool Moving>
-void Enhancer::Clarity::ozone(float* s, unsigned frames)
+void Enhancer::Clarity::breeze(float* s, unsigned frames)
 {
     Svf filter = high;
     SvfTuning tuning;
@@ -358,7 +358,7 @@ void Enhancer::Clarity::ozone(float* s, unsigned frames)
 }
 
 template <bool Moving>
-void Enhancer::Clarity::xhifi(float* s, unsigned frames)
+void Enhancer::Clarity::prism(float* s, unsigned frames)
 {
     OnePole b = bass, m[6], t[3];
     std::copy(mid, mid + 6, m);
@@ -394,9 +394,9 @@ void Enhancer::Clarity::render(float* s, unsigned frames)
     if (gate.running == 0)
         moving ? natural<true>(s, frames) : natural<false>(s, frames);
     else if (gate.running == 1)
-        moving ? ozone<true>(s, frames) : ozone<false>(s, frames);
+        moving ? breeze<true>(s, frames) : breeze<false>(s, frames);
     else
-        moving ? xhifi<true>(s, frames) : xhifi<false>(s, frames);
+        moving ? prism<true>(s, frames) : prism<false>(s, frames);
     gain.finish();
 }
 

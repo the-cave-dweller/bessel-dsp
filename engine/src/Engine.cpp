@@ -279,12 +279,12 @@ void Engine::applyAll(const Settings& s, bool force)
         JamesDSPSetPostGain(dsp_, s.number("output_postgain", 0));
     }
 
-    if (changed("vbass", join(s, {"vbass_enable", "vbass_mode", "vbass_freq", "vbass_gain"}), force)) {
+    if (changed("magma", join(s, {"magma_enable", "magma_mode", "magma_freq", "magma_gain"}), force)) {
         BassSettings bass;
-        bass.on = s.flag("vbass_enable", false);
-        bass.mode = s.integer("vbass_mode", 0);
-        bass.frequency = s.number("vbass_freq", 60);
-        bass.gainDb = s.number("vbass_gain", 6);
+        bass.on = s.flag("magma_enable", false);
+        bass.mode = s.integer("magma_mode", 0);
+        bass.frequency = s.number("magma_freq", 60);
+        bass.gainDb = s.number("magma_gain", 6);
         ControlLock a(*this);
         enhancer_.setBass(bass);
     }

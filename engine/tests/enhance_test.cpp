@@ -49,8 +49,8 @@ static Setup clarityOf(int mode, double g)
     return s;
 }
 
-static const char* const kBassNames[] = {"natural bass", "pure bass+", "subwoofer"};
-static const char* const kClarityNames[] = {"clarity natural", "ozone+", "xhifi"};
+static const char* const kBassNames[] = {"velvet", "granite", "abyss"};
+static const char* const kClarityNames[] = {"edge", "breeze", "prism"};
 
 static Setup modeAt(int index, double g) { return index < 3 ? bassOf(index, g) : clarityOf(index - 3, g); }
 static std::string nameOf(int index) { return index < 3 ? kBassNames[index] : kClarityNames[index - 3]; }
@@ -201,7 +201,7 @@ static double formula(int index, double g, double f, double rate, double fc = 60
 
 static void testTables()
 {
-    // At 44.1 kHz the low corners give the same numbers. Pure Bass+ is
+    // At 44.1 kHz the low corners give the same numbers. Granite is
     // designed in Hz, so it keeps the response of 48 kHz.
     for (double rate : {48000.0, 44100.0}) {
         table({20, 30, 45, 60, 80, 100, 120, 200, 300, 1000, 8000, 16000}, {
@@ -219,10 +219,10 @@ static void testTables()
             {bassOf(1, 2, 100), "pure bass+ 100 Hz g 2", {4.3, 5.1, 4.9, 3.9, 2.0, -0.4, -3.0, -14.7, -10.9, -3.6, -2.4, -2.4}},
         }, rate, 1.0);
         table({20, 30, 45, 60, 80, 100, 120, 200, 300, 500, 1000}, {
-            {bassOf(2, 0.5), "subwoofer g 0.5", {-5.9, -5.5, -4.5, -8.0, -15.6, -5.7, -5.2, -5.3, -5.6, -5.9, -6.0}},
-            {bassOf(2, 1), "subwoofer g 1", {-5.0, -2.7, 2.5, -3.9, -17.5, -6.0, -5.9, -6.2, -6.2, -6.1, -6.0}},
-            {bassOf(2, 2), "subwoofer g 2", {-3.8, 0.0, 8.9, -0.2, -10.1, -6.1, -6.6, -7.2, -6.9, -6.3, -6.1}},
-            {bassOf(2, 5), "subwoofer g 5", {-1.6, 3.6, 17.0, 4.5, 3.0, -4.2, -6.3, -8.9, -8.3, -6.7, -6.1}},
+            {bassOf(2, 0.5), "abyss g 0.5", {-5.9, -5.5, -4.5, -8.0, -15.6, -5.7, -5.2, -5.3, -5.6, -5.9, -6.0}},
+            {bassOf(2, 1), "abyss g 1", {-5.0, -2.7, 2.5, -3.9, -17.5, -6.0, -5.9, -6.2, -6.2, -6.1, -6.0}},
+            {bassOf(2, 2), "abyss g 2", {-3.8, 0.0, 8.9, -0.2, -10.1, -6.1, -6.6, -7.2, -6.9, -6.3, -6.1}},
+            {bassOf(2, 5), "abyss g 5", {-1.6, 3.6, 17.0, 4.5, 3.0, -4.2, -6.3, -8.9, -8.3, -6.7, -6.1}},
         }, rate, 0.2);
     }
     table({16000, 20000}, {{bassOf(1, 2), "pure bass+ top", {-2.3, -5.1}}}, 48000, 0.5);
@@ -240,18 +240,18 @@ static void testTables()
         {clarityOf(0, 2), "clarity natural g 2", {0, 0.4, 1.5, 4.1, 8.2, 10.6, 12.0, 12.6}},
     }, 96000, 0.2);
     table({1000, 2000, 4000, 8000, 8250, 12000, 16000, 20000}, {
-        {clarityOf(1, 0), "ozone+ g 0", {0, 0, 0, 0, 0, 0, 0, 0}},
-        {clarityOf(1, 0.5), "ozone+ g 0.5", {0, 0, 0.1, 1.6, 1.8, 3.1, 3.5, 3.5}},
-        {clarityOf(1, 1), "ozone+ g 1", {0, 0, 0.2, 2.8, 3.0, 5.3, 5.9, 6.0}},
-        {clarityOf(1, 2), "ozone+ g 2", {0, 0, 0.4, 4.4, 4.8, 8.3, 9.4, 9.5}},
-        {clarityOf(1, 4.5), "ozone+ g 4.5", {0, 0.1, 0.8, 7.0, 7.4, 12.6, 14.5, 14.8}},
+        {clarityOf(1, 0), "breeze g 0", {0, 0, 0, 0, 0, 0, 0, 0}},
+        {clarityOf(1, 0.5), "breeze g 0.5", {0, 0, 0.1, 1.6, 1.8, 3.1, 3.5, 3.5}},
+        {clarityOf(1, 1), "breeze g 1", {0, 0, 0.2, 2.8, 3.0, 5.3, 5.9, 6.0}},
+        {clarityOf(1, 2), "breeze g 2", {0, 0, 0.4, 4.4, 4.8, 8.3, 9.4, 9.5}},
+        {clarityOf(1, 4.5), "breeze g 4.5", {0, 0.1, 0.8, 7.0, 7.4, 12.6, 14.5, 14.8}},
     }, 48000, 0.2);
     table({30, 60, 120, 200, 300, 500, 1000, 2000, 4000, 8000, 16000}, {
-        {clarityOf(2, 0), "xhifi g 0", {-0.3, -1.0, -2.0, -0.1, 0.8, -4.0, -5.8, -3.2, 0.3, 1.3, 1.6}},
-        {clarityOf(2, 0.5), "xhifi g 0.5", {-0.3, -1.0, -1.1, 2.1, 3.3, 0.1, -1.7, 0.5, 3.9, 4.8, 5.1}},
-        {clarityOf(2, 1), "xhifi g 1", {-0.3, -1.0, 0.0, 3.9, 5.2, 2.9, 1.1, 3.1, 6.4, 7.3, 7.6}},
-        {clarityOf(2, 2), "xhifi g 2", {-0.3, -0.9, 2.1, 6.7, 8.1, 6.7, 4.9, 6.8, 10.0, 10.9, 11.1}},
-        {clarityOf(2, 4.5), "xhifi g 4.5", {-0.3, -0.3, 6.2, 11.3, 12.8, 12.3, 10.5, 12.1, 15.3, 16.1, 16.4}},
+        {clarityOf(2, 0), "prism g 0", {-0.3, -1.0, -2.0, -0.1, 0.8, -4.0, -5.8, -3.2, 0.3, 1.3, 1.6}},
+        {clarityOf(2, 0.5), "prism g 0.5", {-0.3, -1.0, -1.1, 2.1, 3.3, 0.1, -1.7, 0.5, 3.9, 4.8, 5.1}},
+        {clarityOf(2, 1), "prism g 1", {-0.3, -1.0, 0.0, 3.9, 5.2, 2.9, 1.1, 3.1, 6.4, 7.3, 7.6}},
+        {clarityOf(2, 2), "prism g 2", {-0.3, -0.9, 2.1, 6.7, 8.1, 6.7, 4.9, 6.8, 10.0, 10.9, 11.1}},
+        {clarityOf(2, 4.5), "prism g 4.5", {-0.3, -0.3, 6.2, 11.3, 12.8, 12.3, 10.5, 12.1, 15.3, 16.1, 16.4}},
     }, 48000, 0.2);
 }
 
@@ -524,10 +524,10 @@ static Settings engineSettings(const Setup& s)
 {
     Settings t;
     t.set("limiter_threshold", "-0.1");
-    t.set("vbass_enable", s.bass.on ? "true" : "false");
-    t.set("vbass_mode", std::to_string(s.bass.mode));
-    t.set("vbass_freq", std::to_string(s.bass.frequency));
-    t.set("vbass_gain", std::to_string(s.bass.gainDb));
+    t.set("magma_enable", s.bass.on ? "true" : "false");
+    t.set("magma_mode", std::to_string(s.bass.mode));
+    t.set("magma_freq", std::to_string(s.bass.frequency));
+    t.set("magma_gain", std::to_string(s.bass.gainDb));
     t.set("clarity_enable", s.clarity.on ? "true" : "false");
     t.set("clarity_mode", std::to_string(s.clarity.mode));
     t.set("clarity_gain", std::to_string(s.clarity.gainDb));

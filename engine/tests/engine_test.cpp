@@ -410,7 +410,7 @@ static void testLocale()
     }
     const double comma[] = {measure(ddc, 1000), measure(graphic, 1000), measure(parametric, 1000)};
     std::setlocale(LC_ALL, "C");
-    check(near(plain[0], comma[0], 0.01), (std::string("ViPER-DDC file under ") + used).c_str(), comma[0], "as in C");
+    check(near(plain[0], comma[0], 0.01), (std::string("DDC file under ") + used).c_str(), comma[0], "as in C");
     check(near(plain[1], -6.5, 0.3) && near(plain[1], comma[1], 0.01), "graphic equalizer, decimal comma", comma[1], "-6.5 dB");
     check(near(plain[2], -4.5, 0.3) && near(plain[2], comma[2], 0.01), "parametric equalizer, decimal comma", comma[2], "-4.5 dB");
 }

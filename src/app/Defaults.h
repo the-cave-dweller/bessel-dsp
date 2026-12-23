@@ -18,7 +18,7 @@ inline const Values& dspDefaults()
         {"compander_tftransforms", "0"},
         {"compander_response", "95.0;200.0;400.0;800.0;1600.0;3400.0;7500.0;0;0;0;0;0;0;0"},
         {"bass_enable", "false"}, {"bass_max_gain", "5"},
-        {"vbass_enable", "false"}, {"vbass_mode", "0"}, {"vbass_freq", "60"}, {"vbass_gain", "6"},
+        {"magma_enable", "false"}, {"magma_mode", "0"}, {"magma_freq", "60"}, {"magma_gain", "6"},
         {"clarity_enable", "false"}, {"clarity_mode", "0"}, {"clarity_gain", "3.5"},
         {"eq_enable", "false"}, {"eq_filter_type", "0"}, {"eq_interpolation", "0"},
         {"eq_bands", "25.0;40.0;63.0;100.0;160.0;250.0;400.0;630.0;1000.0;1600.0;2500.0;4000.0;6300.0;10000.0;16000.0;"

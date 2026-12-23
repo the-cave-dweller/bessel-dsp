@@ -8,7 +8,7 @@
   <project_license>GPL-3.0-only</project_license>
   <description>
     <p>JamesDSP processes the sound of the applications on PulseAudio: equalizers, bass boost, convolver,
-      ViPER-DDC, reverb, stereo widening, crossfeed, a dynamic range compander and scripted effects.</p>
+      DDC, reverb, stereo widening, crossfeed, a dynamic range compander and scripted effects.</p>
     <p>This is a fork of JDSP4Linux for Linux phones. The interface follows the one of RootlessJamesDSP,
       the Android app, and presets and backups can be exchanged with it.</p>
   </description>

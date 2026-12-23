@@ -76,7 +76,7 @@ int benchmark()
         s->set("bass_enable", "true");
     }
     for (jdsp::Settings* s : {&usual, &heavy}) {
-        s->set("vbass_enable", "true");
+        s->set("magma_enable", "true");
         s->set("clarity_enable", "true");
         s->set("stereowide_enable", "true");
         s->set("reverb_enable", "true");

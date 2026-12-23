@@ -1,6 +1,5 @@
-// Bass and clarity enhancers for one interleaved stereo stream. The modes
-// follow the ones of ViPER4Android; this is an independent implementation
-// written from a description of their behaviour.
+// Bass and clarity enhancers for one interleaved stereo stream: the Magma
+// bass and the Aurora clarity of the interface, with three modes each.
 //
 // Threads: the object has no lock of its own. Its owner keeps set...(),
 // configure() and reset() from overlapping with process(). The setters only
@@ -14,14 +13,14 @@ namespace jdsp {
 
 struct BassSettings {
     bool on = false;
-    int mode = 0;          // 0 Natural Bass, 1 Pure Bass+, 2 Subwoofer
-    double frequency = 60; // Hz, 15 to 150; the Subwoofer has fixed corners
+    int mode = 0;          // 0 Velvet, 1 Granite, 2 Abyss
+    double frequency = 60; // Hz, 15 to 150; Abyss has fixed corners
     double gainDb = 6;     // 0 to 20.8
 };
 
 struct ClaritySettings {
     bool on = false;
-    int mode = 0;          // 0 Natural, 1 OZone+, 2 XHiFi
+    int mode = 0;          // 0 Edge, 1 Breeze, 2 Prism
     double gainDb = 3.5;   // 0 to 14.8
 };
 
@@ -147,16 +146,16 @@ private:
         void start();
         void render(float* s, unsigned frames);
         template <bool Moving, bool Replace> void add(float* s, unsigned frames);
-        template <bool Moving> void subwoofer(float* s, unsigned frames);
+        template <bool Moving> void abyss(float* s, unsigned frames);
     };
 
     struct Clarity {
         Gate gate;
         Glide gain;
         double rate = 48000, glide = 0;
-        size_t step = 1;                 // frames of the difference in Natural
+        size_t step = 1;                 // frames of the difference in Edge
         double smooth = 0;               // weight of the newest frame in its average
-        double shelf = 0;                // corner of OZone+
+        double shelf = 0;                // corner of Breeze
         double low120 = 0, low1200 = 0;  // one-pole gains
         size_t midDelay = 0, lowDelay = 0;
         Ring past;
@@ -167,8 +166,8 @@ private:
         void start();
         void render(float* s, unsigned frames);
         template <bool Moving> void natural(float* s, unsigned frames);
-        template <bool Moving> void ozone(float* s, unsigned frames);
-        template <bool Moving> void xhifi(float* s, unsigned frames);
+        template <bool Moving> void breeze(float* s, unsigned frames);
+        template <bool Moving> void prism(float* s, unsigned frames);
     };
 
     template <class Effect> static void run(Effect& e, float* s, unsigned frames);

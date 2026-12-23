@@ -587,7 +587,7 @@ Result correct(const Curve& measured, const Curve& target, const Options& option
     return r;
 }
 
-// ---- ViPER-DDC ------------------------------------------------------------
+// ---- DDC file ---------------------------------------------------------------
 //
 // Two lines, one for each sample rate, of five numbers for each section:
 // b0, b1, b2, -a1, -a2, with a0 = 1. The denominator is stored with its sign

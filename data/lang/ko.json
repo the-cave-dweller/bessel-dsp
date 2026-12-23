@@ -65,7 +65,7 @@
 "crossfeed_preset_realistic_surround": "Joe0Bloggs 현실적인 서라운드",
 "crossfeed_preset_surround1": "서라운드 1",
 "crossfeed_preset_surround2": "서라운드 2",
-"ddc_enable": "주파수 응답 보정 (ViPER-DDC)",
+"ddc_enable": "주파수 응답 보정 (DDC)",
 "ddc_file": "DDC 파일",
 "delete": "삭제",
 "device_profile_manage_copy": "프로파일 복사...",
