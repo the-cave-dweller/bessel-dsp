@@ -958,6 +958,19 @@ void Service::resume()
     buffer_.drain();
     silent_ = 0;
     tail_ = 1;
+    // The server asks for its whole buffer at the start. With silence in it
+    // from the beginning it asks for one block at a time, at the pace of the
+    // sound. Left to fill it out of what is captured, PulseAudio takes more
+    // than arrives for a while and the sound breaks up once or twice.
+    size_t room = pa_stream_writable_size(playback_);
+    if (room != (size_t)-1) {
+        for (room -= room % kFrame; room > 0;) {
+            const size_t part = std::min(room, zeros_.size() * sizeof(float));
+            if (pa_stream_write(playback_, zeros_.data(), part, nullptr, 0, PA_SEEK_RELATIVE) < 0)
+                break;
+            room -= part;
+        }
+    }
     done(pa_stream_cork(record_, 0, nullptr, nullptr));
     done(pa_stream_cork(playback_, 0, nullptr, nullptr));
     corked_ = false;
