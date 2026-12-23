@@ -1,0 +1,44 @@
+<RCC>
+  <qresource prefix="/">
+    <file>qml/ActionRow.qml</file>
+    <file>qml/AppMenu.qml</file>
+    <file>qml/AppPage.qml</file>
+    <file>qml/AppSlider.qml</file>
+    <file>qml/Bar.qml</file>
+    <file>qml/BottomBar.qml</file>
+    <file>qml/Card.qml</file>
+    <file>qml/Chip.qml</file>
+    <file>qml/ChooseManyDialog.qml</file>
+    <file>qml/ChooseSheet.qml</file>
+    <file>qml/ConvolverRows.qml</file>
+    <file>qml/DeviceCard.qml</file>
+    <file>qml/DialogBox.qml</file>
+    <file>qml/DialogLayer.qml</file>
+    <file>qml/EffectCards.qml</file>
+    <file>qml/EmptyLabel.qml</file>
+    <file>qml/EqualizerPreview.qml</file>
+    <file>qml/FilePicker.qml</file>
+    <file>qml/FileRow.qml</file>
+    <file>qml/IconButton.qml</file>
+    <file>qml/Icon.qml</file>
+    <file>qml/Knob.qml</file>
+    <file>qml/ListRow.qml</file>
+    <file>qml/MainPage.qml</file>
+    <file>qml/Main.qml</file>
+    <file>qml/Modes.qml</file>
+    <file>qml/Note.qml</file>
+    <file>qml/Numeric.qml</file>
+    <file>qml/PromptDialog.qml</file>
+    <file>qml/Rows.qml</file>
+    <file>qml/Section.qml</file>
+    <file>qml/SectionTitle.qml</file>
+    <file>qml/Sheet.qml</file>
+    <file>qml/SliderRow.qml</file>
+    <file>qml/SwitchRow.qml</file>
+    <file>qml/TextButton.qml</file>
+    <file>qml/Toasts.qml</file>
+    <file>qml/Toggle.qml</file>
+    <file>qml/pages/Gallery.qml</file>
+    <file>qml/pages/Placeholder.qml</file>
+  </qresource>
+</RCC>
