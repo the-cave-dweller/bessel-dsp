@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@APP_ID@</id>
+  <name>JamesDSP</name>
+  <summary>Sound effects for everything that plays on the phone</summary>
+  <summary xml:lang="es">Efectos de sonido para todo lo que suena en el teléfono</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>JamesDSP processes the sound of the applications on PulseAudio: equalizers, bass boost, convolver,
+      ViPER-DDC, reverb, stereo widening, crossfeed, a dynamic range compander and scripted effects.</p>
+    <p>This is a fork of JDSP4Linux for Linux phones. The interface follows the one of RootlessJamesDSP,
+      the Android app, and presets and backups can be exchanged with it.</p>
+  </description>
+  <launchable type="desktop-id">@APP_ID@.desktop</launchable>
+  <url type="homepage">https://github.com/the-cave-dweller/jamesdsp-linux-mobile</url>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">320</display_length>
+  </requires>
+  <supports>
+    <control>touch</control>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="@VERSION@"/>
+  </releases>
+</component>

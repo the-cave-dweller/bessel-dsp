@@ -1,0 +1,49 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: jamesdsp-linux-mobile
+Source: https://github.com/the-cave-dweller/jamesdsp-linux-mobile
+Comment:
+ Fork of JDSP4Linux (https://github.com/Audio4Linux/JDSP4Linux). The DSP
+ library in libjamesdsp/ is JamesDSPManager, taken as a subtree.
+
+Files: *
+Copyright: 2021-2024 Tim Schneeberger (ThePBone) and the JDSP4Linux contributors
+           2026 the jamesdsp-linux-mobile contributors
+License: GPL-3
+
+Files: libjamesdsp/*
+Copyright: James Fung (james34602)
+           Tim Schneeberger (ThePBone)
+License: GPL-2
+Comment:
+ The licence file of the library is the GNU GPL version 2 and its readme
+ says "Release under GPL license". JDSP4Linux, which this fork continues,
+ distributes it together with its own code under the GPL version 3.
+ It contains code of other authors (KISS FFT, EEL2 by Cockos and others);
+ each file names its own licence.
+
+Files: data/lang/*
+Copyright: Tim Schneeberger (ThePBone) and the translators of RootlessJamesDSP
+License: GPL-3
+
+Files: data/icons/scalable/actions/*
+Copyright: Google LLC (Material Icons)
+           Pictogrammers (Material Design Icons)
+License: Apache-2.0
+
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the
+ Free Software Foundation, version 3.
+ .
+ On Debian systems the full text is in /usr/share/common-licenses/GPL-3.
+
+License: GPL-2
+ This program is free software; you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the
+ Free Software Foundation, version 2.
+ .
+ On Debian systems the full text is in /usr/share/common-licenses/GPL-2.
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0. On Debian systems the
+ full text is in /usr/share/common-licenses/Apache-2.0.

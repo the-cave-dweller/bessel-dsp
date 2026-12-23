@@ -1,0 +1,38 @@
+Source: jamesdsp-mobile
+Section: sound
+Priority: optional
+Maintainer: the-cave-dweller <the-cave-dweller@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               meson (>= 1.0),
+               ninja-build,
+               pkgconf,
+               g++ (>= 4:11),
+               libglib2.0-dev (>= 2.66),
+               libgtk-4-dev (>= 4.12),
+               libadwaita-1-dev (>= 1.5),
+               libpulse-dev (>= 12),
+               libsoup-3.0-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/the-cave-dweller/jamesdsp-linux-mobile
+Rules-Requires-Root: no
+
+Package: jamesdsp-mobile-gtk
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         librsvg2-common,
+         pulseaudio | pipewire-pulse
+Recommends: xdg-desktop-portal
+Provides: jamesdsp-mobile
+Description: Sound effects for Linux phones (JamesDSP, GTK interface)
+ JamesDSP processes the sound of every application: equalizers, bass
+ boost, convolver, ViPER-DDC, reverb, stereo widening, crossfeed, a
+ dynamic range compander and scripted effects.
+ .
+ This is a fork of JDSP4Linux made for phones. It works on PulseAudio and
+ on PipeWire, pauses itself while nothing plays, and has a touch interface
+ that follows the one of RootlessJamesDSP, the Android app. Presets and
+ backups can be exchanged with it.
+ .
+ This package has the interface made with GTK 4 and libadwaita, for Phosh
+ and GNOME.

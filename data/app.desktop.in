@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=JamesDSP
+GenericName=Audio effects
+GenericName[es]=Efectos de sonido
+Comment=Sound effects for everything that plays on the phone
+Comment[es]=Efectos de sonido para todo lo que suena en el teléfono
+Exec=@BINARY@
+Icon=@APP_ID@
+Terminal=false
+Categories=AudioVideo;Audio;GTK;
+Keywords=equalizer;bass;reverb;convolver;effects;ecualizador;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;

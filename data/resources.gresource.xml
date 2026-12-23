@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/the_cave_dweller/JamesDSP">
+    <file compressed="true">style.css</file>
+    <file compressed="true">lang/af.json</file>
+    <file compressed="true">lang/ar.json</file>
+    <file compressed="true">lang/az.json</file>
+    <file compressed="true">lang/bg.json</file>
+    <file compressed="true">lang/ca.json</file>
+    <file compressed="true">lang/cs.json</file>
+    <file compressed="true">lang/da.json</file>
+    <file compressed="true">lang/de.json</file>
+    <file compressed="true">lang/el.json</file>
+    <file compressed="true">lang/en.json</file>
+    <file compressed="true">lang/es.json</file>
+    <file compressed="true">lang/fa.json</file>
+    <file compressed="true">lang/fi.json</file>
+    <file compressed="true">lang/fr.json</file>
+    <file compressed="true">lang/he.json</file>
+    <file compressed="true">lang/hi.json</file>
+    <file compressed="true">lang/hr.json</file>
+    <file compressed="true">lang/hu.json</file>
+    <file compressed="true">lang/id.json</file>
+    <file compressed="true">lang/it.json</file>
+    <file compressed="true">lang/ja.json</file>
+    <file compressed="true">lang/ko.json</file>
+    <file compressed="true">lang/lt.json</file>
+    <file compressed="true">lang/lv.json</file>
+    <file compressed="true">lang/ms.json</file>
+    <file compressed="true">lang/nb.json</file>
+    <file compressed="true">lang/nl.json</file>
+    <file compressed="true">lang/pl.json</file>
+    <file compressed="true">lang/pt-BR.json</file>
+    <file compressed="true">lang/pt-PT.json</file>
+    <file compressed="true">lang/ro.json</file>
+    <file compressed="true">lang/ru.json</file>
+    <file compressed="true">lang/sk.json</file>
+    <file compressed="true">lang/sl.json</file>
+    <file compressed="true">lang/sr.json</file>
+    <file compressed="true">lang/sv.json</file>
+    <file compressed="true">lang/th.json</file>
+    <file compressed="true">lang/tr.json</file>
+    <file compressed="true">lang/uk.json</file>
+    <file compressed="true">lang/vi.json</file>
+    <file compressed="true">lang/zh-CN.json</file>
+    <file compressed="true">lang/zh-TW.json</file>
+    <file compressed="true">lang/own.json</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-add-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-app-blocking-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-arrow-back-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-arrow-collapse-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-bluetooth-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-cast-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-chart-timeline-variant-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-check-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-chevron-right-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-close-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-code-tags-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-color-lens-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-cone-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-cube-outline-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-delete-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-device-unknown-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-download-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-edit-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-equalizer-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-find-replace-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-folder-special-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-format-size-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-github-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-headphones-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-help-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-history-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-image-filter-tilt-shift-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-info-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-keyboard-arrow-down-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-keyboard-arrow-up-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-launch-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-led-outline-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-more-vert-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-nodes-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-play-arrow-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-power-settings-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-redo-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-refresh-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-remove-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-save-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-search-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-settings-backup-restore-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-settings-input-hdmi-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-settings-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-sine-wave-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-speaker-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-troubleshoot-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-tune-vertical-variant-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-undo-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-usb-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-volume-up-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-warning-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-waveform-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-content-copy-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-translate-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="icons/scalable/apps/io.github.the_cave_dweller.JamesDSP.svg">icons/icon.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-woofer-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-spark-symbolic.svg</file>
+  </gresource>
+</gresources>

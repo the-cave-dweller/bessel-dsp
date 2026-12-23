@@ -1,0 +1,88 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deb:
+    name: Debian trixie ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          - arch: amd64
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    container: debian:trixie
+    timeout-minutes: 45
+    steps:
+      - name: Tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates devscripts equivs build-essential \
+            pulseaudio pulseaudio-utils python3 xvfb xauth dbus adwaita-icon-theme librsvg2-common locales
+          # A language with a decimal comma, for the test that the DSP library reads its files right in one.
+          localedef -i de_DE -f UTF-8 de_DE.UTF-8
+
+      - uses: actions/checkout@v4
+
+      - name: Build dependencies
+        run: mk-build-deps --install --remove --tool 'apt-get -y --no-install-recommends' debian/control
+
+      - name: Texts
+        run: python3 tools/check_strings.py
+
+      # Builds the program and runs the tests of the engine on this architecture.
+      - name: Package
+        run: |
+          dpkg-buildpackage -us -uc -b
+          mkdir -p out
+          mv ../*.deb out/
+          ls -l out
+          dpkg-deb --info out/jamesdsp-mobile-gtk_*.deb
+          dpkg-deb --contents out/jamesdsp-mobile-gtk_*.deb | head -40
+
+      - name: Install
+        run: apt-get install -y --no-install-recommends ./out/jamesdsp-mobile-gtk_*_${{ matrix.arch }}.deb
+
+      - name: Processor time of the effects
+        run: jamesdsp-mobile --benchmark
+
+      # The audio service against a real PulseAudio daemon, which does not run as root.
+      - name: Audio service on PulseAudio
+        run: |
+          useradd -m bench
+          chmod -R a+rX .
+          runuser -u bench -- sh tests/pulse_bench.sh "$PWD/obj-$(dpkg-architecture -qDEB_HOST_GNU_TYPE)" "$PWD/data/assets"
+
+      - name: The program starts
+        run: |
+          runuser -u bench -- sh -c '
+            export HOME=/home/bench XDG_RUNTIME_DIR=/tmp/bench-run GSK_RENDERER=cairo GDK_BACKEND=x11 GTK_A11Y=none GDK_DEBUG=no-portals
+            mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+            xvfb-run -a -s "-screen 0 360x720x24" dbus-run-session -- sh -c "
+              jamesdsp-mobile & app=\$!
+              sleep 6
+              jamesdsp-mobile --status
+              jamesdsp-mobile --quit
+              wait \$app"
+          '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jamesdsp-mobile-${{ matrix.arch }}
+          path: out/*.deb
+          if-no-files-found: error

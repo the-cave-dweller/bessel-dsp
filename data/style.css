@@ -1,0 +1,83 @@
+/* The look of the mobile app on libadwaita. The colours named jd_* come
+   from the theme chosen in Settings (see Window.cpp). */
+
+.jd-column { margin: 6px 12px 20px; }
+
+.jd-card { border-radius: 18px; }
+.jd-card > .jd-head { min-height: 44px; padding: 6px 14px 6px 18px; border-radius: 18px; transition: background-color 200ms, color 200ms; }
+.jd-card > .jd-head.quiet { min-height: 34px; opacity: 0.6; }
+.jd-card.on > .jd-head { background-color: @jd_container; color: @jd_on_container; }
+.jd-card-title { font-weight: 600; }
+.jd-card-icon { opacity: 0.85; }
+.jd-rows { background: none; }
+.jd-rows > row { background: none; }
+
+.jd-slider-row { padding: 8px 10px 2px 18px; }
+.jd-slider-title { margin-bottom: -4px; }
+.jd-slider scale { padding-left: 0; padding-right: 0; min-height: 36px; }
+.jd-value { min-width: 70px; padding: 2px 6px; font-weight: 600; font-feature-settings: "tnum"; }
+
+.jd-surface { color: @jd_primary; }
+.jd-surface-button { padding: 2px 6px 6px; margin: 0 8px 8px; border-radius: 14px; }
+.jd-sheet { padding: 0 12px 6px; }
+
+progressbar.jd-meter > trough, progressbar.jd-meter > trough > progress { min-height: 3px; border-radius: 0; }
+progressbar.jd-meter > trough { background-color: @jd_variant; }
+progressbar.jd-meter > trough > progress { background-color: @jd_primary; }
+.jd-load { opacity: 0.65; font-size: smaller; font-feature-settings: "tnum"; }
+
+.jd-bottombar { padding: 6px 8px; }
+.jd-icon-button { min-width: 44px; min-height: 44px; padding: 0; }
+button.jd-fab { min-width: 58px; min-height: 58px; padding: 0; border-radius: 18px; background-color: @jd_fab; color: @jd_on_fab;
+  box-shadow: 0 1px 3px alpha(black, 0.3), 0 3px 8px alpha(black, 0.18); transition: background-color 200ms, color 200ms; }
+button.jd-fab.off { background-color: @jd_variant; color: alpha(@window_fg_color, 0.7); box-shadow: none; }
+
+button.jd-chip { min-height: 34px; padding: 0 14px; border-radius: 10px; font-weight: 600; }
+button.jd-chip.round { border-radius: 18px; font-weight: normal; }
+button.jd-chip.on { background-color: @jd_container; color: @jd_on_container; }
+
+.jd-note { padding: 14px 16px; border-radius: 16px; background-color: @jd_container; color: @jd_on_container; }
+button.jd-problem { padding: 0; border-radius: 16px; }
+.jd-section { margin: 10px 14px 0; font-size: smaller; font-weight: 700; color: @jd_primary; }
+.jd-empty { padding: 26px 18px; opacity: 0.65; }
+.jd-hint { font-size: smaller; opacity: 0.65; }
+.jd-complaint { font-size: smaller; color: @error_color; }
+.jd-text-area { padding: 8px; }
+.jd-buttons { padding: 8px 12px 12px; }
+button.jd-menu-item { padding: 10px 14px; font-weight: normal; }
+popover.menu > contents { padding: 6px; }
+
+/* Theme picker */
+button.jd-theme { padding: 8px 2px; border-radius: 14px; }
+button.jd-theme.on { background-color: @jd_container; color: @jd_on_container; }
+.jd-theme label { font-size: 11px; font-weight: normal; }
+
+/* Equalizer editors */
+.jd-node { padding: 4px 6px 4px 16px; }
+.jd-node label.f { min-width: 86px; font-feature-settings: "tnum"; }
+.jd-field { padding: 6px 0; }
+.jd-field > label { font-size: smaller; opacity: 0.7; }
+
+/* Script editor */
+.jd-editor textview { padding: 8px 6px; }
+.jd-editor textview, .jd-console textview { font-family: monospace; }
+.jd-console { border-top: 1px solid alpha(@window_fg_color, 0.15); }
+.jd-console textview { padding: 6px 10px; font-size: smaller; background: none; }
+.jd-findbar { padding: 6px 8px; }
+.jd-findbar button.flat:not(.circular) { padding-left: 8px; padding-right: 8px; }
+.jd-tag { padding: 0 8px; border-radius: 8px; font-size: smaller; background-color: @jd_variant; }
+
+/* Settings */
+.jd-swatch { color: @accent_bg_color; }
+.jd-themes { padding: 8px; }
+.jd-padded { padding: 12px 14px; }
+.jd-report { font-family: monospace; font-size: smaller; }
+image.jd-app { -gtk-icon-size: 32px; }
+
+/* AutoEQ */
+.jd-legend { border-radius: 2px; background-color: alpha(currentColor, 0.45); }
+.jd-legend.target { background-color: alpha(currentColor, 0.8); }
+.jd-legend.result { background-color: @jd_primary; }
+.jd-knob { padding: 6px 4px 10px; }
+.jd-modes { padding: 10px 14px 4px; }
+button.jd-chip.jd-mode { padding: 0 6px; min-height: 38px; }

@@ -1,252 +1,139 @@
-#ifdef USE_PULSEAUDIO
-#include <PulseAudioService.h>
-#else
-#include <PipewireAudioService.h>
-#endif
+// JamesDSP for Linux phones: the program. One instance runs; starting it
+// again shows the window of the one that is running, or passes it a command.
+#include "Benchmark.h"
+#include "Core.h"
+#include "Files.h"
+#include "Guardian.h"
+#include "Ui.h"
+#include <clocale>
+#include <cstring>
+#include <glib-unix.h>
 
-#ifndef HEADLESS
-#include "MainWindow.h"
-#include <QApplication>
-#include <QStyle>
-#include <QScreen>
-#include <QSessionManager>
-#else
-#include <QCoreApplication>
-#endif
+namespace {
 
-#include "config/DspConfig.h"
-#include "data/AssetManager.h"
-#include "data/PresetRule.h"
-#include "utils/CliRemoteController.h"
-#include "utils/FindBinary.h"
-#include "utils/SingleInstanceMonitor.h"
-#include "utils/VersionMacros.h"
-#include "utils/dbus/IpcHandler.h"
+app::Core* theCore = nullptr;
 
-#include <IAudioService.h>
-
-#include <QCommandLineParser>
-#include <QScopeGuard>
-#include <QTextStream>
-#include <QTranslator>
-
-#include <sys/stat.h>
-#include <sys/time.h>
-
-#ifndef HEADLESS
-static QTranslator* qtTranslator = nullptr;
-static QTranslator* translator = nullptr;
-#endif
-
-
-#ifndef HEADLESS
-void initTranslator(const QLocale& locale) {
-    qtTranslator = new QTranslator(qApp);
-    translator = new QTranslator(qApp);
-
-    // Locale & translation setup
-    bool _ = qtTranslator->load(locale, "qt", "_", QtCompat::libraryPath(QLibraryInfo::TranslationsPath));
-    QApplication::installTranslator(qtTranslator);
-    _ = translator->load(locale, "jamesdsp", "_", ":/translations");
-    QApplication::installTranslator(translator);
-    Q_UNUSED(_)
-}
-#endif
-
-IAudioService* initAudioService() {
-    // Prepare audio subsystem
-    IAudioService* service;
-
-    Log::information("============ Initializing audio service ============");
-#ifdef USE_PULSEAUDIO
-    Log::information("Compiled with PulseAudio support.");
-    Log::information("This application flavor does not support PipeWire or its PulseAudio compatibility mode.");
-    Log::information("If you want to use this application with PipeWire, you need to recompile this app with proper support enabled.");
-    Log::information("Refer to the README for more detailed information.");
-    Log::information("");
-    service = new PulseAudioService();
-#else
-    Log::information("Compiled with PipeWire support.");
-    Log::information("This application flavor does not support PulseAudio.");
-    Log::information("If you want to use this application with PulseAudio, you need to recompile this app with proper support enabled.");
-    Log::information("Refer to the README for more detailed information.");
-    Log::information("");
-    Log::debug("Blocklisted apps: " + AppConfig::instance().get<QString>(AppConfig::AudioAppBlocklist) /* explicitly use as QString here */);
-    Log::debug("Blocklist mode: " + QString((AppConfig::instance().get<bool>(AppConfig::AudioAppBlocklistInvert) ? "allow" : "block")));
-    service = new PipewireAudioService();
-#endif
-    QObject::connect(service, &IAudioService::logOutputReceived, [](const QString& msg){ Log::kernel(msg); });
-    QObject::connect(&DspConfig::instance(), &DspConfig::updated, service, &IAudioService::update);
-    QObject::connect(&DspConfig::instance(), &DspConfig::updatedExternally, service, &IAudioService::update);
-
-    return service;
-}
-
-using namespace std;
-int main(int   argc,
-         char *argv[])
+gboolean quitNow(gpointer application)
 {
-    // Locale workaround
-    auto systemLocale = QLocale::system();
-    QLocale::setDefault(QLocale::c());
-    setlocale(LC_NUMERIC, "C");
+    g_application_quit(G_APPLICATION(application));
+    return G_SOURCE_REMOVE;
+}
 
-    // Used for auto-start setup
-    findyourself_init(argv[0]);
-    char exepath[PATH_MAX];
-    find_yourself(exepath, sizeof(exepath));
-    // Ensure temp directory exists
-    mkdir("/tmp/jamesdsp/", S_IRWXU);
+void startup(GApplication* application, gpointer)
+{
+    theCore = new app::Core;
+    if (!theCore->start())
+        g_printerr("jamesdsp-mobile: the folders of the user cannot be written\n");
+    i18n::load(theCore->app.get("language"));
+    // It keeps processing without a window, until it is told to quit.
+    g_application_hold(application);
+    for (int sig : {SIGTERM, SIGINT, SIGHUP})
+        g_unix_signal_add(sig, quitNow, application);
+}
 
-    qRegisterMetaType<AppConfig::Key>();
-    qRegisterMetaType<DspConfig::Key>();
+void shutdown(GApplication*, gpointer)
+{
+    // The streams go back to the output and the virtual sink is removed.
+    delete theCore;
+    theCore = nullptr;
+}
 
-    qDBusRegisterMetaType<PresetRule>();
-    qDBusRegisterMetaType<QList<PresetRule>>();
-    qDBusRegisterMetaType<Route>();
-    qDBusRegisterMetaType<QList<Route>>();
-    qDBusRegisterMetaType<IOutputDevice>();
-    qDBusRegisterMetaType<QList<IOutputDevice>>();
-
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling, true);
-    QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps, true);
-#endif
-
-    QScopedPointer<QCoreApplication> app(new QCoreApplication(argc, argv));
-#ifndef HEADLESS
-    initTranslator(systemLocale);
-#endif
-
-    QCoreApplication::setApplicationName("jamesdsp");
-    QCoreApplication::setApplicationVersion(APP_VERSION_FULL);
-
-    QCommandLineOption help(QStringList() << "h" << "help", "Displays help on command line options");
-    QCommandLineOption tray(QStringList() << "t" << "tray", "Start minimized in systray (GUI)");
-    QCommandLineOption watch(QStringList() << "w" << "watch", "Watch audio.conf and apply changes made by external apps automatically (GUI)");
-    QCommandLineOption lang(QStringList() << "l" << "lang", "Override language (example: de, es, uk, zh_CN)", "lang");
-    QCommandLineOption silent(QStringList() << "s" << "silent", "Suppress log output");
-    QCommandLineOption minVerbosity(QStringList() << "m" << "min-verbosity", "Minimum log verbosity (0 = Debug; ...; 5 = Critical)", "level");
-    QCommandLineOption nocolor(QStringList() << "c" << "no-color", "Disable colored log output");
-
-
-    QCommandLineParser parser;
-    parser.setApplicationDescription(QObject::tr("JamesDSP is an advanced audio processing engine available for Linux and Android systems."));
-    parser.addHelpOption();
-    parser.addVersionOption();
-
-    // GUI
-    parser.addOptions({tray, watch, lang});
-
-    // Logging
-    parser.addOptions({silent, nocolor, minVerbosity});
-
-    // Remote control
-    auto ctrl = CliRemoteController();
-    ctrl.registerOptions(parser);
-
-    parser.process(*app.get());
-
-    // Determine whether CLI mode should be activated
-    bool cliMode = ctrl.isAnyArgumentSet(parser);
-
-    // Prepare logger
-    bool minVerbValid = false;
-    int minVerbValue = parser.value(minVerbosity).toInt(&minVerbValid);
-    Log::instance().setMinSeverity(minVerbValid ? static_cast<Log::Severity>(minVerbValue) : (cliMode ? Log::Info : Log::Debug));
-    Log::instance().setSilent(parser.isSet(silent));
-    Log::instance().setColoredOutput(!parser.isSet(nocolor));
-    Log::instance().setLoggingMode(cliMode ? Log::LM_STDOUT : Log::LM_ALL);
-    Log::instance().setUseSimpleFormat(cliMode);
-
-    if(cliMode) {
-        // Enable dbus client
-        ctrl.attachClient();
-
-        // Parse CLI options
-        // Set exit code accordingly
-        return ctrl.execute(parser) ? 0 : 1;
+int commandLine(GApplication* application, GApplicationCommandLine* line, gpointer)
+{
+    GVariantDict* options = g_application_command_line_get_options_dict(line);
+    gboolean hidden = FALSE, quit = FALSE, status = FALSE;
+    const gchar *power = nullptr, *preset = nullptr;
+    g_variant_dict_lookup(options, "hidden", "b", &hidden);
+    g_variant_dict_lookup(options, "quit", "b", &quit);
+    g_variant_dict_lookup(options, "status", "b", &status);
+    g_variant_dict_lookup(options, "power", "&s", &power);
+    g_variant_dict_lookup(options, "load-preset", "&s", &preset);
+    if (quit) {
+        g_application_quit(application);
+        return 0;
     }
-    else {
-        AppConfig::instance().set(AppConfig::ExecutablePath, QString::fromLocal8Bit(exepath));
-        Log::clear();
-
-#ifndef HEADLESS
-        // Restart qApp in GUI service mode
-        app.reset();
-        app.reset(new QApplication(argc, argv));
-#endif
-
-        // Check if another instance is already running and switch to it if that's the case
-        QScopedPointer instanceMonitor(new SingleInstanceMonitor());
-        if(!instanceMonitor->isServiceReady()) {
-#ifdef HEADLESS
-            Log::console("Another JamesDSP instance is already active in the background. For information about controlling the active instance, see '--help'.", true);
-#else
-            // Only push existing app to foreground if not launched using --tray
-            if(!parser.isSet(tray))
-                instanceMonitor->handover();
-#endif
-            return 1;
+    int result = 0;
+    bool command = false;
+    if (power) {
+        command = true;
+        const std::string wanted = power;
+        if (wanted == "on" || wanted == "off")
+            theCore->dsp.set("powered_on", wanted == "on");
+        else if (wanted == "toggle")
+            theCore->dsp.set("powered_on", !theCore->dsp.flag("powered_on"));
+        else {
+            g_application_command_line_printerr(line, "--power takes on, off or toggle\n");
+            result = 2;
         }
-
-        Log::information("Application version: " + QString(APP_VERSION_FULL));
-        Log::information("Qt library version: " + QString(qVersion()));
-
-        QScopedPointer audioService(initAudioService());
-
-        // Extract default EEL files if missing
-        {
-            if (AppConfig::instance().get<bool>(AppConfig::LiveprogAutoExtract))
-            {
-                AssetManager::instance().extractAll();
-            }
-        }
-
-        DspConfig::instance(parser.isSet(watch)).load();
-        QScopedPointer ipc(new IpcHandler(audioService.get(), qApp));
-
-#ifndef HEADLESS
-        // Setup GUI
-        QString langOverride = parser.value(lang);
-        initTranslator(langOverride.isEmpty() ? systemLocale : QLocale(langOverride));
-
-        Log::information("Using language: " + QString(QLocale::system().name()));
-        Log::debug("Launched by system session manager: " + QString(qApp->isSessionRestored() ? "yes" : "no")); /* unreliable */
-
-        // Workaround: Block DE's to resurrect multiple instances
-        QObject::connect(qApp, &QGuiApplication::saveStateRequest, qApp, [](QSessionManager &manager){
-                // Block session restore requests
-                manager.setRestartHint(QSessionManager::RestartNever);
-                manager.release();
-            }, Qt::DirectConnection);
-
-        bool launchInTray = parser.isSet(tray);
-
-        auto* window = new MainWindow(audioService.get(), launchInTray);
-        QObject::connect(instanceMonitor.get(), &SingleInstanceMonitor::raiseWindow, window, &MainWindow::raiseWindow);
-
-        window->setGeometry(
-            QStyle::alignedRect(
-                Qt::LeftToRight,
-                Qt::AlignCenter,
-                window->size(),
-                QGuiApplication::primaryScreen()->geometry()
-                )
-            );
-        window->setWindowFlags(Qt::WindowContextHelpButtonHint | Qt::WindowCloseButtonHint);
-        window->hide();
-
-        if (!launchInTray)
-        {
-            /* Session manager: Prevent system from launching this app maximized on session restore (= system startup).
-         * Affects DEs with enabled session restore feature; is independent from the built-in autostart feature */
-            if(!qApp->isSessionRestored())
-            {
-                window->show();
-            }
-        }
-#endif
-        return QCoreApplication::exec();
     }
+    if (preset) {
+        command = true;
+        std::string name = preset;
+        if (files::extension(name) != ".tar")
+            name += ".tar";
+        if (!theCore->loadPreset(name)) {
+            g_application_command_line_printerr(line, "The preset \"%s\" could not be loaded\n", preset);
+            result = 1;
+        }
+    }
+    if (status) {
+        command = true;
+        g_application_command_line_print(line, "Power: %s\n%s", theCore->dsp.flag("powered_on") ? "on" : "off", theCore->report().c_str());
+    }
+    if (!hidden && !command)
+        ui::showWindow(ADW_APPLICATION(application));
+    return result;
+}
+
+int localOptions(GApplication*, GVariantDict* options, gpointer)
+{
+    if (g_variant_dict_contains(options, "version")) {
+        g_print("jamesdsp-mobile %s\n", APP_VERSION);
+        return 0;
+    }
+    if (g_variant_dict_contains(options, "benchmark"))
+        return app::benchmark();
+    return -1; // go on
+}
+
+void windowGone(GtkApplication* application, GtkWindow*, gpointer)
+{
+    // Without the option to stay, closing the window ends the program.
+    if (theCore && !theCore->app.flag("background") && !gtk_application_get_windows(application))
+        g_idle_add(quitNow, application);
+}
+
+} // namespace
+
+int main(int argc, char** argv)
+{
+    if (argc > 1 && !std::strcmp(argv[1], "--guardian"))
+        return audio::guardianMain();
+    // GTK would set the locale again when it starts.
+    gtk_disable_setlocale();
+    std::setlocale(LC_ALL, "");
+    // The DSP library and the files it shares with other versions read and
+    // write numbers with a point, whatever the language.
+    std::setlocale(LC_NUMERIC, "C");
+
+    AdwApplication* application = adw_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
+    const GOptionEntry entries[] = {
+        {"hidden", 0, 0, G_OPTION_ARG_NONE, nullptr, "Start without showing the window", nullptr},
+        {"power", 'p', 0, G_OPTION_ARG_STRING, nullptr, "Turn the effects on or off", "on|off|toggle"},
+        {"load-preset", 'l', 0, G_OPTION_ARG_STRING, nullptr, "Load a preset of the library", "NAME"},
+        {"status", 's', 0, G_OPTION_ARG_NONE, nullptr, "Print the state of the processing", nullptr},
+        {"quit", 'q', 0, G_OPTION_ARG_NONE, nullptr, "Quit the running program", nullptr},
+        {"benchmark", 0, 0, G_OPTION_ARG_NONE, nullptr, "Measure the processor time the effects take on this device", nullptr},
+        {"version", 'v', 0, G_OPTION_ARG_NONE, nullptr, "Print the version", nullptr},
+        {nullptr, 0, 0, G_OPTION_ARG_NONE, nullptr, nullptr, nullptr},
+    };
+    g_application_add_main_option_entries(G_APPLICATION(application), entries);
+    g_signal_connect(application, "startup", G_CALLBACK(startup), nullptr);
+    g_signal_connect(application, "shutdown", G_CALLBACK(shutdown), nullptr);
+    g_signal_connect(application, "command-line", G_CALLBACK(commandLine), nullptr);
+    g_signal_connect(application, "handle-local-options", G_CALLBACK(localOptions), nullptr);
+    g_signal_connect(application, "window-removed", G_CALLBACK(windowGone), nullptr);
+    const int status = g_application_run(G_APPLICATION(application), argc, argv);
+    g_object_unref(application);
+    return status;
 }

@@ -1,0 +1,4 @@
+option('app', type: 'boolean', value: true,
+  description: 'Build the program. Without it only the engine and its tests are built.')
+option('autoeq', type: 'feature', value: 'auto',
+  description: 'Search of headphone profiles in AutoEq, needs libsoup 3')
