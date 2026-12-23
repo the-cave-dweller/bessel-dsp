@@ -18,6 +18,7 @@ conf = configuration_data()
 conf.set('APP_ID', app_id)
 conf.set('BINARY', app_name)
 conf.set('VERSION', meson.project_version())
+conf.set('TOOLKIT', get_option('ui') == 'qt' ? 'Qt' : 'GTK')
 configure_file(input: 'app.desktop.in', output: app_id + '.desktop', configuration: conf,
   install_dir: get_option('datadir') / 'applications')
 configure_file(input: 'app.metainfo.xml.in', output: app_id + '.metainfo.xml', configuration: conf,

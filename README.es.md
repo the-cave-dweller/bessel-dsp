@@ -17,19 +17,22 @@ por uno hecho para una pantalla chica y una batería.
 ## Qué hace
 
 - **Todos los efectos de JamesDSP:** limitador, compresor de rango dinámico, refuerzo de bajo dinámico,
-  ecualizadores multimodal, paramétrico y de respuestas arbitrarias, ViPER-DDC, convolucionador, scripts
+  ecualizadores multimodal, paramétrico y de respuestas arbitrarias, DDC, convolucionador, scripts
   de Liveprog con editor, modelado analógico, amplitud de la escena sonora, crossfeed y reverberación.
 - **Interfaz táctil** que sigue la de
-  [RootlessJamesDSP](https://github.com/timschneeb/RootlessJamesDSP), la app de Android, hecha con GTK 4
-  y libadwaita. También se acomoda a una ventana de escritorio.
+  [RootlessJamesDSP](https://github.com/timschneeb/RootlessJamesDSP), la app de Android. Viene dos
+  veces, con las mismas pantallas y los mismos ajustes: en GTK 4 y libadwaita para Phosh y GNOME, y en
+  Qt 6 Quick para Plasma Mobile y Plasma. Las dos se acomodan a una ventana de escritorio.
+- **En tu idioma:** sigue el idioma del sistema, con las traducciones de la app de Android, y puedes
+  elegir otro en los ajustes.
 - **Preajustes y copias de seguridad** en el formato de la app de Android: pasan de una a la otra.
 - **Elegir qué apps se procesan:** todas menos las que dejes fuera, o solo las que elijas, como en la
   versión de PipeWire de JDSP4Linux. Los sonidos de notificación quedan fuera salvo que los quieras dentro.
 - **AutoEQ:** elige tus audífonos entre las mediciones de [AutoEq](https://github.com/jaakkopasanen/AutoEq)
   o carga la tuya, elige una curva objetivo (Harman, campo difuso, tu propio CSV o TXT…) y aplica la
-  corrección con un botón. Guárdala con nombre o expórtala como `.vdc` para ViPER4Android.
-- **Bajo y claridad al estilo de ViPER4Android:** Natural Bass, Pure Bass+ y Subwoofer; Natural, OZone+
-  y XHiFi. Escritos desde cero para este proyecto, así que no son idénticos bit a bit a los de ViPER.
+  corrección con un botón. Guárdala con nombre o expórtala como archivo `.vdc`.
+- **Bajo Magma y Claridad Aurora:** dos efectos de este proyecto junto a los de JamesDSP. El bajo en
+  tres caracteres, Terciopelo, Granito y Abismo; la claridad en otros tres, Filo, Brisa y Prisma.
 - **Cuida la batería:** deja de procesar cuando nada suena, no redibuja si nada cambia, y
   `jamesdsp-mobile --benchmark` dice cuánto cuestan los efectos en tu procesador.
 
@@ -38,27 +41,40 @@ Habla el protocolo de PulseAudio, así que funciona igual con PulseAudio y con P
 
 ## Instalar
 
-Debian 13 (trixie) o más nuevo, o un sistema basado en él. GitHub Actions compila paquetes para
-**arm64** y **amd64** con cada cambio: abre la última ejecución de *Build* en *Actions*, descarga
-`jamesdsp-mobile-arm64` (teléfonos) o `jamesdsp-mobile-amd64`, descomprímelo, y:
+Debian 13 (trixie) o más nuevo, o un sistema basado en él, en un teléfono o en una computadora. GitHub
+Actions compila los paquetes con cada cambio: abre la última ejecución de *Build* en *Actions*,
+descarga `jamesdsp-mobile-arm64` (teléfonos) o `jamesdsp-mobile-amd64`, descomprímelo, y deja que el
+guion elija la interfaz que va con tu escritorio:
+
+```sh
+sh install.sh
+```
+
+O elígela tú. Los dos paquetes se reemplazan entre sí y conservan tus ajustes:
+
+| Paquete | Interfaz | Para |
+| --- | --- | --- |
+| `jamesdsp-mobile-gtk` | GTK 4, libadwaita | Phosh, GNOME |
+| `jamesdsp-mobile-qt` | Qt 6 Quick | Plasma Mobile, Plasma |
 
 ```sh
 sudo apt install ./jamesdsp-mobile-gtk_*.deb
 ```
 
-Todavía no hay ninguna versión publicada. Para compilar el paquete tú mismo:
+Todavía no hay ninguna versión publicada. Para compilar los dos paquetes tú mismo:
 
 ```sh
 sudo apt install devscripts equivs
 sudo mk-build-deps --install --remove debian/control
 dpkg-buildpackage -us -uc -b
-sudo apt install ../jamesdsp-mobile-gtk_*.deb
 ```
 
-En otras distribuciones (GTK ≥ 4.12, libadwaita ≥ 1.5, libpulse, libsoup 3, meson):
+En otras distribuciones (meson, libpulse, y GTK ≥ 4.12 con libadwaita ≥ 1.5 y libsoup 3, o Qt ≥ 6.8
+con sus módulos Quick, Controls y SVG):
 
 ```sh
-meson setup build && ninja -C build && sudo ninja -C build install
+meson setup build -Dui=gtk    # o -Dui=qt
+ninja -C build && sudo ninja -C build install
 ```
 
 ## Uso
@@ -98,5 +114,3 @@ GNU GPL versión 3, ver [LICENSE](LICENSE).
 - [AutoEq](https://github.com/jaakkopasanen/AutoEq) de Jaakko Pasanen (MIT): mediciones y objetivos,
   que se descargan cuando los pides.
 - Iconos de [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
-
-ViPER4Android es obra de sus autores; este proyecto no contiene código suyo.

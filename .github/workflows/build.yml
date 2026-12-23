@@ -33,7 +33,8 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates devscripts equivs build-essential \
-            pulseaudio pulseaudio-utils python3 xvfb xauth dbus adwaita-icon-theme librsvg2-common locales
+            pulseaudio pulseaudio-utils python3 xvfb xauth dbus adwaita-icon-theme librsvg2-common locales \
+            fonts-dejavu-core
           # A language with a decimal comma, for the test that the DSP library reads its files right in one.
           localedef -i de_DE -f UTF-8 de_DE.UTF-8
 
@@ -45,17 +46,20 @@ jobs:
       - name: Texts
         run: python3 tools/check_strings.py
 
-      # Builds the program and runs the tests of the engine on this architecture.
-      - name: Package
+      # Builds both interfaces and runs the tests of the engine on this architecture.
+      - name: Packages
         run: |
           dpkg-buildpackage -us -uc -b
           mkdir -p out
           mv ../*.deb out/
+          cp tools/install.sh out/
           ls -l out
-          dpkg-deb --info out/jamesdsp-mobile-gtk_*.deb
-          dpkg-deb --contents out/jamesdsp-mobile-gtk_*.deb | head -40
+          for ui in gtk qt; do
+            dpkg-deb --info out/jamesdsp-mobile-${ui}_*.deb
+            dpkg-deb --contents out/jamesdsp-mobile-${ui}_*.deb | grep -v /assets/ | head -30
+          done
 
-      - name: Install
+      - name: Install the GTK package
         run: apt-get install -y --no-install-recommends ./out/jamesdsp-mobile-gtk_*_${{ matrix.arch }}.deb
 
       - name: Processor time of the effects
@@ -66,23 +70,25 @@ jobs:
         run: |
           useradd -m bench
           chmod -R a+rX .
-          runuser -u bench -- sh tests/pulse_bench.sh "$PWD/obj-$(dpkg-architecture -qDEB_HOST_GNU_TYPE)" "$PWD/data/assets"
+          runuser -u bench -- sh tests/pulse_bench.sh "$PWD/build-gtk" "$PWD/data/assets"
 
-      - name: The program starts
+      - name: Screens of the GTK interface
+        run: runuser -u bench -- sh tests/ui_smoke.sh gtk
+
+      # It takes the place of the other: both provide the same program.
+      - name: Install the Qt package
         run: |
-          runuser -u bench -- sh -c '
-            export HOME=/home/bench XDG_RUNTIME_DIR=/tmp/bench-run GSK_RENDERER=cairo GDK_BACKEND=x11 GTK_A11Y=none GDK_DEBUG=no-portals
-            mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
-            xvfb-run -a -s "-screen 0 360x720x24" dbus-run-session -- sh -c "
-              jamesdsp-mobile & app=\$!
-              sleep 6
-              jamesdsp-mobile --status
-              jamesdsp-mobile --quit
-              wait \$app"
-          '
+          apt-get install -y --no-install-recommends ./out/jamesdsp-mobile-qt_*_${{ matrix.arch }}.deb
+          dpkg -s jamesdsp-mobile-gtk 2>/dev/null | grep -q "Status: install ok installed" && { echo "the GTK package is still installed"; exit 1; }
+          jamesdsp-mobile --version
+
+      - name: Screens of the Qt interface
+        run: runuser -u bench -- sh tests/ui_smoke.sh qt
 
       - uses: actions/upload-artifact@v4
         with:
           name: jamesdsp-mobile-${{ matrix.arch }}
-          path: out/*.deb
+          path: |
+            out/*.deb
+            out/install.sh
           if-no-files-found: error

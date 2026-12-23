@@ -31,6 +31,14 @@ for path in sorted((root / "src").rglob("*")):
     for key in table.findall(text) + (themes.findall(text) if path.name == "Themes.h" else []):
         used.setdefault(key, path.name)
 
+# The Qt interface asks for its texts as T.key or T["key"].
+qml = re.compile(r'\bT(?:\.([a-z][a-z0-9_]*)|\["([a-z][a-z0-9_]*)"\])')
+for path in sorted((root / "src/qt").rglob("*.qml")):
+    for match in qml.finditer(path.read_text(encoding="utf-8")):
+        key = match.group(1) or match.group(2)
+        if key in english or key in own["en"] or "_" in key:
+            used.setdefault(key, path.name)
+
 missing = []
 for key, where in sorted(used.items()):
     if key.startswith("x_"):

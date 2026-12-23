@@ -4,9 +4,24 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 %:
 	dh $@ --buildsystem=meson
 
+# One build for each interface. Both hold the engine and the audio service.
 override_dh_auto_configure:
-	dh_auto_configure -- -Dapp=true -Dautoeq=enabled
+	dh_auto_configure --builddirectory=build-gtk -- -Dui=gtk -Dautoeq=enabled
+	dh_auto_configure --builddirectory=build-qt -- -Dui=qt
 
-# The convolver and resampler tests take their time on a small board.
+override_dh_auto_build:
+	dh_auto_build --builddirectory=build-gtk
+	dh_auto_build --builddirectory=build-qt
+
+# The tests are of the engine and the core, the same in both builds. The ones
+# of the convolver and the resampler take their time on a small board.
 override_dh_auto_test:
-	dh_auto_test -- --timeout-multiplier 4
+	dh_auto_test --builddirectory=build-gtk -- --timeout-multiplier 4
+
+override_dh_auto_install:
+	dh_auto_install --builddirectory=build-gtk --destdir=debian/jamesdsp-mobile-gtk
+	dh_auto_install --builddirectory=build-qt --destdir=debian/jamesdsp-mobile-qt
+
+override_dh_auto_clean:
+	dh_auto_clean --builddirectory=build-gtk
+	dh_auto_clean --builddirectory=build-qt

@@ -11,7 +11,10 @@ Build-Depends: debhelper-compat (= 13),
                libgtk-4-dev (>= 4.12),
                libadwaita-1-dev (>= 1.5),
                libpulse-dev (>= 12),
-               libsoup-3.0-dev
+               libsoup-3.0-dev,
+               qt6-base-dev (>= 6.8),
+               qt6-declarative-dev (>= 6.8),
+               qt6-svg-dev (>= 6.8)
 Standards-Version: 4.7.0
 Homepage: https://github.com/the-cave-dweller/jamesdsp-linux-mobile
 Rules-Requires-Root: no
@@ -24,9 +27,11 @@ Depends: ${shlibs:Depends},
          pulseaudio | pipewire-pulse
 Recommends: xdg-desktop-portal
 Provides: jamesdsp-mobile
+Conflicts: jamesdsp-mobile
+Replaces: jamesdsp-mobile
 Description: Sound effects for Linux phones (JamesDSP, GTK interface)
  JamesDSP processes the sound of every application: equalizers, bass
- boost, convolver, ViPER-DDC, reverb, stereo widening, crossfeed, a
+ boost, convolver, DDC, reverb, stereo widening, crossfeed, a
  dynamic range compander and scripted effects.
  .
  This is a fork of JDSP4Linux made for phones. It works on PulseAudio and
@@ -35,4 +40,39 @@ Description: Sound effects for Linux phones (JamesDSP, GTK interface)
  backups can be exchanged with it.
  .
  This package has the interface made with GTK 4 and libadwaita, for Phosh
- and GNOME.
+ and GNOME. Install jamesdsp-mobile-qt instead on Plasma and other Qt desktops.
+
+Package: jamesdsp-mobile-qt
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         qml6-module-qtqml,
+         qml6-module-qtqml-models,
+         qml6-module-qtqml-workerscript,
+         qml6-module-qtquick,
+         qml6-module-qtquick-controls,
+         qml6-module-qtquick-dialogs,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-shapes,
+         qml6-module-qtquick-templates,
+         qml6-module-qtquick-window,
+         qt6-qpa-plugins,
+         qt6-wayland,
+         pulseaudio | pipewire-pulse
+Recommends: xdg-desktop-portal
+Provides: jamesdsp-mobile
+Conflicts: jamesdsp-mobile
+Replaces: jamesdsp-mobile
+Description: Sound effects for Linux phones (JamesDSP, Qt interface)
+ JamesDSP processes the sound of every application: equalizers, bass
+ boost, convolver, DDC, reverb, stereo widening, crossfeed, a
+ dynamic range compander and scripted effects.
+ .
+ This is a fork of JDSP4Linux made for phones. It works on PulseAudio and
+ on PipeWire, pauses itself while nothing plays, and has a touch interface
+ that follows the one of RootlessJamesDSP, the Android app. Presets and
+ backups can be exchanged with it.
+ .
+ This package has the interface made with Qt 6 Quick, for Plasma Mobile,
+ Plasma and other Qt desktops. Install jamesdsp-mobile-gtk instead on
+ Phosh and GNOME. Both keep the same settings.
