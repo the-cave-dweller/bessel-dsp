@@ -9,14 +9,14 @@ ActionRow {
     property string key
     property string off
     property string on
-    readonly property bool checked: store[key]
+    readonly property bool set: store[key] // `checked` is final in newer versions of Qt
 
-    subtitle: checked && on ? on : off
+    subtitle: set && on ? on : off
     Accessible.role: Accessible.CheckBox
-    Accessible.checked: checked
+    Accessible.checked: set
     onActivated: store[key] = !store[key]
     Toggle {
-        checked: root.checked
+        checked: root.set
         enabled: root.enabled
     }
 }
