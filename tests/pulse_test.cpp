@@ -195,7 +195,23 @@ int main(int argc, char** argv)
 
     const std::string out1 = run("pactl load-module module-null-sink sink_name=jdsp_test_out rate=48000 channels=2");
     const std::string out2 = run("pactl load-module module-null-sink sink_name=jdsp_test_out2 rate=44100 channels=2");
+    // A null sink of PulseAudio renders two seconds ahead while nobody asks
+    // for less, and what is played into it then waits that long, which no
+    // sound card does. A reader with a short block on each output, and their
+    // clocks started over, make them behave like one.
+    std::vector<GPid> holders;
+    for (const char* sink : {"jdsp_test_out", "jdsp_test_out2"}) {
+        holders.push_back(spawn({"parec", std::string("--device=") + sink + ".monitor", "--latency-msec=20", "--raw", "/dev/null"}));
+        waitFor([] { return false; }, 0.3);
+        run(std::string("pactl suspend-sink ") + sink + " 1");
+        run(std::string("pactl suspend-sink ") + sink + " 0");
+    }
     auto cleanup = [&] {
+        for (GPid holder : holders) {
+            int status = 0;
+            kill(holder, SIGINT);
+            waitFor([&] { return waitpid(holder, &status, WNOHANG) == holder; }, 3);
+        }
         for (const std::string& module : {out1, out2})
             if (!module.empty())
                 run("pactl unload-module " + module);

@@ -851,8 +851,10 @@ void Service::streamState(pa_stream* stream, void* data)
     auto* s = static_cast<Service*>(data);
     switch (pa_stream_get_state(stream)) {
     case PA_STREAM_READY:
-        if (stream == s->record_)
+        if (stream == s->record_) {
             s->recordReady_ = true;
+            s->restartClock();
+        }
         if (stream == s->playback_) {
             s->playbackReady_ = true;
             s->playbackSink_ = pa_stream_get_device_index(stream);
@@ -875,6 +877,21 @@ void Service::streamState(pa_stream* stream, void* data)
     default:
         break;
     }
+}
+
+// The null sink of PulseAudio renders ahead of time by its whole block, two
+// seconds when nobody has asked for less, as it is right after its creation.
+// What is played into it then waits for that time to pass: music would stop
+// for up to two seconds on turning the effects on. Our capture stream has just
+// asked for a short block; suspending and resuming the sink makes it start
+// over with that one. PipeWire has no such clock to restart.
+void Service::restartClock()
+{
+    const Sink* own = findSink(opt_.sinkName);
+    if (!own || server_.find("PipeWire") != std::string::npos)
+        return;
+    done(pa_context_suspend_sink_by_index(context_, own->index, 1, nullptr, nullptr));
+    done(pa_context_suspend_sink_by_index(context_, own->index, 0, nullptr, nullptr));
 }
 
 void Service::streamMoved(pa_stream* stream, void* data)

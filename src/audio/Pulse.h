@@ -151,6 +151,7 @@ private:
     // Streams
     void createStreams(const Sink& own, const Sink& out);
     void destroyStreams();
+    void restartClock();
     void movePlayback(const Sink& out);
     void updateActivity();
     void resume();

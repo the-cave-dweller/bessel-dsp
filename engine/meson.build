@@ -6,10 +6,13 @@ cc = meson.get_compiler('c')
 threads = dependency('threads')
 libm = cc.find_library('m', required: false)
 
-# The library is written for -Ofast (see its Android.mk), and it is where the
-# time of every block goes: it gets full optimization whatever the build type.
+# The library is where the time of every block goes: it gets full optimization
+# whatever the build type. Not -ffast-math, although its Android build uses
+# -Ofast: with GCC 14 on ARM64 that turns the tables of the rate converter into
+# NaN (crossfeed and resampled impulse responses go silent), and on ARM64 and
+# x86-64 it saves under a tenth of the time.
 jd_args = [
-  '-w', '-O3', '-ffast-math', '-ftree-vectorize', '-fvisibility=hidden',
+  '-w', '-O3', '-fvisibility=hidden',
   '-include', meson.current_source_dir() / 'glue/compat.h',
   '-DCUSTOM_CMD', '-DJD_SINGLE_STAGE_CONVOLUTION',
 ]
