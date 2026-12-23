@@ -26,6 +26,7 @@ int pthread_join(pthread_t thread, void **value_ptr)
 int pthread_detach(pthread_t thread)
 {
     CloseHandle(thread);
+    return 0;
 }
 // Mutex
 int pthread_mutex_init(pthread_mutex_t *mutex, pthread_mutexattr_t *attr)
