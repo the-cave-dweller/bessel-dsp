@@ -2,12 +2,17 @@
 #include "App.h"
 #include "AppIcons.h"
 #include "Apps.h"
+#include "AutoEqBridge.h"
 #include "Cards.h"
+#include "Catalogue.h"
+#include "CurveView.h"
+#include "Equalizers.h"
 #include "Icons.h"
 #include "Loop.h"
 #include "Maps.h"
 #include "Nav.h"
 #include "Program.h"
+#include "ResponseView.h"
 #include "SettingsBridge.h"
 #include "Status.h"
 #include "Theme.h"
@@ -61,6 +66,11 @@ void Window::addBridges()
     add("settings", new SettingsBridge(ui, owner));
     add("apps", new Apps(owner));
     engine_->addImageProvider(QStringLiteral("application"), new AppIcons);
+    add("equalizers", new Equalizers(ui, owner));
+    add("catalogue", new Catalogue(owner));
+    add("autoeq", new AutoEqBridge(ui, owner));
+    qmlRegisterType<CurveView>("JamesDSP", 1, 0, "CurveView");
+    qmlRegisterType<ResponseView>("JamesDSP", 1, 0, "ResponseView");
 }
 
 // ----------------------------------------------------------------- window

@@ -1,0 +1,14 @@
+<RCC>
+  <qresource prefix="/">
+    <file>qml/ChipRow.qml</file>
+    <file>qml/CurveEditor.qml</file>
+    <file>qml/Curve.qml</file>
+    <file>qml/NumberField.qml</file>
+    <file>qml/pages/Autoeq.qml</file>
+    <file>qml/pages/BandEditor.qml</file>
+    <file>qml/pages/Bands.qml</file>
+    <file>qml/pages/Graphic.qml</file>
+    <file>qml/pages/Headphones.qml</file>
+    <file>qml/pages/Parametric.qml</file>
+  </qresource>
+</RCC>

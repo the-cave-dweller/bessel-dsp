@@ -39,6 +39,7 @@ Popup {
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 100 } }
 
     contentItem: FocusScope {
+        focus: true                 // or the keys below never arrive
         implicitHeight: heading.height + scroll.height + answers.height + 44
         LayoutMirroring.enabled: app.rtl
         LayoutMirroring.childrenInherit: true

@@ -7,9 +7,14 @@ qt_dep = dependency('qt6', version: '>= 6.8', modules: qt_modules)
 qt_headers = files(
   'App.h',
   'Apps.h',
+  'AutoEqBridge.h',
   'Cards.h',
+  'Catalogue.h',
+  'CurveView.h',
+  'Equalizers.h',
   'Maps.h',
   'Nav.h',
+  'ResponseView.h',
   'SettingsBridge.h',
   'Status.h',
   'Theme.h',
@@ -20,12 +25,18 @@ qt_sources = files(
   'main.cpp',
   'App.cpp',
   'Apps.cpp',
+  'AutoEqBridge.cpp',
   'Cards.cpp',
+  'Catalogue.cpp',
+  'CurveView.cpp',
+  'Download.cpp',
+  'Equalizers.cpp',
   'Icons.cpp',
   'Loop.cpp',
   'Maps.cpp',
   'Nav.cpp',
   'Portal.cpp',
+  'ResponseView.cpp',
   'SettingsBridge.cpp',
   'Status.cpp',
   'Theme.cpp',
@@ -35,6 +46,7 @@ qt_sources = files(
 # One list of QML files per area, so that they can grow side by side.
 qt_resources = files(
   'main.qrc',
+  'equalizers.qrc',
   'settings.qrc',
 )
 

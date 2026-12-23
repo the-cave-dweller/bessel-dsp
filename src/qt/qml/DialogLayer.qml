@@ -7,11 +7,26 @@ import QtQuick.Controls.Material
 Item {
     id: root
 
+    property var shown: []          // the ones open, the last on top
+
     function made(component, properties) {
         const dialog = component.createObject(root, properties);
-        dialog.closed.connect(() => dialog.destroy());
+        shown.push(dialog);
+        dialog.closed.connect(() => {
+            shown = shown.filter(other => other !== dialog);
+            dialog.destroy();
+            // One that closes gives the focus to what had it before, also when
+            // its answer opened another: the back key would leave the page.
+            Qt.callLater(focusTop);
+        });
         dialog.open();
         return dialog;
+    }
+
+    function focusTop() {
+        const top = shown[shown.length - 1];
+        if (top && !top.activeFocus)
+            top.forceActiveFocus();
     }
 
     Component { id: askDialog; DialogBox {} }
