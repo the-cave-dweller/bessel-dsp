@@ -1,6 +1,7 @@
 // What every screen uses: texts, rows, cards, pages and dialogs, built on
 // GTK 4 and libadwaita. Everything in the main thread.
 #pragma once
+#include "AutoEq.h"
 #include "Core.h"
 #include "I18n.h"
 #include <adwaita.h>
@@ -181,15 +182,11 @@ void openLibrary(const std::string& folder, const LibrarySpec& spec, std::functi
 GtkWidget* fileRow(const std::string& folder, const std::string& key, const std::string& title);
 
 // The catalogue of AutoEq, on GitHub. Without libsoup nothing is downloaded.
-struct Headphone {
-    std::string name, path, by; // path: its folder under "results"
-};
+using Headphone = autoeq::Headphone;
 // done gets the body, or the reason when it failed.
 using Got = std::function<void(const std::string& body, const std::string& error)>;
 bool online();
 void download(const std::string& address, Got done);
-// Address of a file of its folder: the name of the headphone plus `suffix`.
-std::string headphoneFile(const Headphone& headphone, const std::string& suffix);
 // The search page. picked gets the choice and a function to call when it is
 // done with it: true closes the page, false leaves it open with the reason.
 void searchHeadphones(std::function<void(const Headphone&, std::function<void(bool, const std::string&)>)> picked);

@@ -31,7 +31,7 @@ Debian trixie, or anything with GTK ≥ 4.12, libadwaita ≥ 1.5 and GCC ≥ 11:
 sudo apt install build-essential meson ninja-build pkgconf libgtk-4-dev libadwaita-1-dev libpulse-dev libsoup-3.0-dev
 meson setup build
 ninja -C build
-JAMESDSP_ASSETS=$PWD/data/assets build/src/jamesdsp-mobile
+JAMESDSP_ASSETS=$PWD/data/assets build/src/gtk/jamesdsp-mobile
 ```
 
 A Debian package: `dpkg-buildpackage -us -uc -b`.

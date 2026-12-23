@@ -674,7 +674,7 @@ private:
 void searchGraphic(std::function<void(const std::vector<eq::Node>&)> done)
 {
     searchHeadphones([done](const Headphone& headphone, std::function<void(bool, const std::string&)> finished) {
-        download(headphoneFile(headphone, " GraphicEQ.txt"), [done, finished](const std::string& body, const std::string& error) {
+        download(autoeq::fileAddress(headphone, " GraphicEQ.txt"), [done, finished](const std::string& body, const std::string& error) {
             const std::vector<eq::Node> nodes = eq::parseGraphic(body);
             if (nodes.empty()) {
                 finished(false, error);

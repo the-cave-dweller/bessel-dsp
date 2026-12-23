@@ -1,4 +1,6 @@
 option('app', type: 'boolean', value: true,
   description: 'Build the program. Without it only the engine and its tests are built.')
+option('ui', type: 'combo', choices: ['gtk', 'qt'], value: 'gtk',
+  description: 'The interface of the program: GTK 4 with libadwaita, or Qt 6 Quick')
 option('autoeq', type: 'feature', value: 'auto',
-  description: 'Search of headphone profiles in AutoEq, needs libsoup 3')
+  description: 'GTK interface: search of headphone profiles in AutoEq, needs libsoup 3')

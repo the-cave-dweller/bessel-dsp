@@ -2,8 +2,7 @@
 // and the correction between them played by the DDC effect. Also the search
 // in the AutoEq catalogue that the graphic equalizer shares.
 #include "Archive.h"
-#include "Correction.h"
-#include "Eq.h"
+#include "AutoEq.h"
 #include "Files.h"
 #include "Paths.h"
 #include "Ui.h"
@@ -18,8 +17,6 @@ namespace ui {
 
 namespace {
 
-const char* const kRepository = "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/";
-const char* const kWorkFile = "AutoEQ.vdc"; // what "apply" plays, in the DDC folder
 const size_t kMostResults = 100;
 
 std::string lower(const std::string& s)
@@ -27,14 +24,6 @@ std::string lower(const std::string& s)
     gchar* l = g_utf8_strdown(s.c_str(), -1);
     std::string out = l;
     g_free(l);
-    return out;
-}
-
-std::string escaped(const std::string& s)
-{
-    gchar* e = g_uri_escape_string(s.c_str(), "!*'()", FALSE);
-    std::string out = e;
-    g_free(e);
     return out;
 }
 
@@ -48,27 +37,6 @@ struct Entry {
 std::vector<Entry>& catalogue()
 {
     static std::vector<Entry> all;
-    return all;
-}
-
-// Lines like "- [Name](./source/type/Name) by source".
-std::vector<Entry> readCatalogue(const std::string& index)
-{
-    std::vector<Entry> all;
-    for (size_t at = 0; at < index.size();) {
-        size_t end = index.find('\n', at);
-        if (end == std::string::npos)
-            end = index.size();
-        std::string line = index.substr(at, end - at);
-        at = end + 1;
-        if (!line.empty() && line.back() == '\r')
-            line.pop_back();
-        const size_t middle = line.find("](./"), by = line.rfind(") by ");
-        if (line.rfind("- [", 0) != 0 || middle == std::string::npos || middle <= 3 || by == std::string::npos || by <= middle + 4)
-            continue;
-        const std::string name = line.substr(3, middle - 3);
-        all.push_back({{name, line.substr(middle + 4, by - middle - 4), line.substr(by + 5)}, lower(name)});
-    }
     return all;
 }
 
@@ -120,9 +88,10 @@ void loadCatalogue(const std::shared_ptr<Search>& s)
         return;
     s->loading = true;
     std::weak_ptr<Search> open = s;
-    download(std::string(kRepository) + "results/INDEX.md", [open](const std::string& body, const std::string& error) {
+    download(autoeq::indexAddress(), [open](const std::string& body, const std::string& error) {
         if (catalogue().empty())
-            catalogue() = readCatalogue(body);
+            for (const Headphone& headphone : autoeq::readIndex(body))
+                catalogue().push_back({headphone, lower(headphone.name)});
         auto s = open.lock();
         if (!s || !s->page)
             return;
@@ -244,15 +213,6 @@ void download(const std::string& address, Got done)
 #endif
 }
 
-std::string headphoneFile(const Headphone& h, const std::string& suffix)
-{
-    // The paths of the index are escaped already; the name of the file is not in it.
-    gchar* folder = g_uri_unescape_string(h.path.substr(h.path.find_last_of('/') + 1).c_str(), nullptr);
-    const std::string address = std::string(kRepository) + "results/" + h.path + "/" + escaped(std::string(folder ? folder : h.name.c_str()) + suffix);
-    g_free(folder);
-    return address;
-}
-
 void searchHeadphones(std::function<void(const Headphone&, std::function<void(bool, const std::string&)>)> picked)
 {
     auto s = std::make_shared<Search>();
@@ -309,15 +269,6 @@ void searchHeadphones(std::function<void(const Headphone&, std::function<void(bo
 // ============================================================ correction
 namespace {
 
-// Targets of AutoEq offered by name: the file of each in its "targets" folder.
-const char* const kTargets[] = {
-    "Harman over-ear 2018", "Harman over-ear 2018 without bass", "Harman in-ear 2019", "Harman in-ear 2019 without bass",
-    "AutoEq in-ear", "oratory1990 optimum hifi over-ear", "Diffuse field GRAS KEMAR", "Diffuse field 5128",
-    "JM-1 with Harman filters", "LMG 5128 0.6", "Harman loudspeaker in-room flat 2013",
-};
-
-std::string folder() { return paths::config() + "/autoeq"; }
-
 bool readFile(const std::string& path, std::string& data)
 {
     gchar* text = nullptr;
@@ -328,14 +279,6 @@ bool readFile(const std::string& path, std::string& data)
     g_free(text);
     return true;
 }
-
-bool writeFile(const std::string& path, const std::string& data)
-{
-    g_mkdir_with_parents(folder().c_str(), 0700);
-    return g_file_set_contents(path.c_str(), data.data(), static_cast<gssize>(data.size()), nullptr);
-}
-
-std::string targetCache(const std::string& name) { return folder() + "/target-" + archive::safeName(name) + ".csv"; }
 
 struct Screen {
     autoeq::Curve measured, target;
@@ -354,23 +297,16 @@ struct Screen {
 };
 using ScreenPtr = std::shared_ptr<Screen>;
 
-bool applied() { return dsp().flag("ddc_enable") && dsp().get("ddc_file") == std::string("DDC/") + kWorkFile; }
-
-std::string profileName()
-{
-    const std::string name = prefs().get("autoeq_name");
-    return name.empty() ? std::string("AutoEQ") : name;
-}
+bool applied() { return autoeq::applied(core()); }
 
 void play(const ScreenPtr& s)
 {
     std::string error;
-    if (!files::write("DDC", kWorkFile, s->vdc, true, &error)) {
+    if (!autoeq::refresh(core(), s->vdc, &error)) {
         toast(error);
         return;
     }
     s->written = s->vdc;
-    core().filesChanged("DDC");
 }
 
 // ---------------------------------------------------------------- graph
@@ -566,30 +502,18 @@ void compute(const ScreenPtr& s)
 // the user, or one of AutoEq, downloaded once and kept.
 void loadTarget(const ScreenPtr& s)
 {
-    const std::string chosen = prefs().get("autoeq_target");
-    s->target = {};
-    std::string text;
-    if (chosen.empty()) {
-        if (readFile(folder() + "/measured.csv", text))
-            autoeq::parseCurve(text, s->target, "target");
-    } else if (chosen == "file") {
-        if (readFile(folder() + "/target.txt", text))
-            autoeq::parseCurve(text, s->target, "raw");
-    } else if (readFile(targetCache(chosen), text)) {
-        autoeq::parseCurve(text, s->target, "raw");
-    } else if (online()) {
+    if (autoeq::loadTarget(core(), s->target) == autoeq::Target::Download && online()) {
+        const std::string chosen = prefs().get("autoeq_target");
         std::weak_ptr<Screen> open = s;
-        download(std::string(kRepository) + "targets/" + escaped(chosen + ".csv"), [open, chosen](const std::string& body, const std::string& error) {
+        download(autoeq::targetAddress(chosen), [open, chosen](const std::string& body, const std::string& error) {
             auto s = open.lock();
             if (!s || !s->alive || prefs().get("autoeq_target") != chosen)
                 return;
-            autoeq::Curve curve;
-            if (!autoeq::parseCurve(body, curve, "raw")) {
+            if (!autoeq::keepTarget(chosen, body)) {
                 inform(t("x_autoeq_target"), std::string(t("x_no_network")) + (error.empty() ? "" : "\n" + error));
                 return;
             }
-            writeFile(targetCache(chosen), body);
-            s->target = curve;
+            autoeq::loadTarget(core(), s->target);
             compute(s);
         });
     }
@@ -598,37 +522,8 @@ void loadTarget(const ScreenPtr& s)
 
 void loadMeasured(const ScreenPtr& s)
 {
-    std::string text;
-    s->measured = {};
-    if (readFile(folder() + "/measured.csv", text))
-        autoeq::parseCurve(text, s->measured, "raw");
+    autoeq::loadMeasured(s->measured);
     loadTarget(s);
-}
-
-// relative: what is kept is the measurement as it departs from the target
-// AutoEq used, so no other target can be put against it.
-void setHeadphones(const std::string& name, const std::string& by, const std::string& data, bool relative = false)
-{
-    writeFile(folder() + "/measured.csv", data);
-    prefs().set("autoeq_by", by);
-    prefs().set("autoeq_relative", relative);
-    prefs().set("autoeq_name", name);
-    // A file of the user has no target of its own to offer.
-    autoeq::Curve own;
-    if (relative)
-        prefs().set("autoeq_target", "");
-    else if (prefs().get("autoeq_target").empty() && !autoeq::parseCurve(data, own, "target"))
-        prefs().set("autoeq_target", kTargets[0]);
-}
-
-// Part of the catalogue has no measurement, only the equalization AutoEq
-// worked out: its opposite is how far the headphones are from their target.
-std::string fromEqualization(const std::string& graphic)
-{
-    std::string csv = "frequency,raw,target\n";
-    for (const eq::Node& node : eq::parseGraphic(graphic))
-        csv += number(node.freq, 2) + "," + number(-node.gain, 3) + ",0\n";
-    return csv;
 }
 
 void measurementFromFile(const ScreenPtr& s)
@@ -637,14 +532,12 @@ void measurementFromFile(const ScreenPtr& s)
     openFiles(t("x_autoeq_headphones"), {".csv", ".txt"}, false, [open](const std::vector<std::string>& paths) {
         auto s = open.lock();
         std::string text;
-        autoeq::Curve curve;
         if (!s || paths.empty())
             return;
-        if (!readFile(paths[0], text) || !autoeq::parseCurve(text, curve, "raw")) {
+        if (!readFile(paths[0], text) || !autoeq::setHeadphones(core(), files::stem(paths[0].substr(paths[0].find_last_of('/') + 1)), "", text)) {
             inform(t("x_autoeq_headphones"), t("x_autoeq_bad_file"));
             return;
         }
-        setHeadphones(files::stem(paths[0].substr(paths[0].find_last_of('/') + 1)), "", text);
         loadMeasured(s);
     });
 }
@@ -654,24 +547,21 @@ void chooseHeadphones(const ScreenPtr& s)
     std::weak_ptr<Screen> open = s;
     auto search = [open] {
         searchHeadphones([open](const Headphone& h, std::function<void(bool, const std::string&)> finished) {
-            auto use = [open, h, finished](const std::string& data, bool relative) {
-                setHeadphones(h.name, h.by, data, relative);
+            auto used = [open, finished] {
                 finished(true, {});
                 if (auto s = open.lock())
                     if (s->alive)
                         loadMeasured(s);
             };
-            download(headphoneFile(h, ".csv"), [h, finished, use](const std::string& body, const std::string&) {
-                autoeq::Curve curve;
-                if (autoeq::parseCurve(body, curve, "raw")) {
-                    use(body, false);
+            download(autoeq::fileAddress(h, ".csv"), [h, finished, used](const std::string& body, const std::string&) {
+                if (autoeq::setHeadphones(core(), h.name, h.by, body)) {
+                    used();
                     return;
                 }
-                download(headphoneFile(h, " GraphicEQ.txt"), [finished, use](const std::string& body, const std::string& error) {
-                    const std::string data = fromEqualization(body);
-                    autoeq::Curve curve;
-                    if (autoeq::parseCurve(data, curve, "raw"))
-                        use(data, true);
+                // Part of the catalogue has only the equalization AutoEq worked out.
+                download(autoeq::fileAddress(h, " GraphicEQ.txt"), [h, finished, used](const std::string& body, const std::string& error) {
+                    if (autoeq::setHeadphonesFromEqualization(core(), h.name, h.by, body))
+                        used();
                     else
                         finished(false, error);
                 });
@@ -701,12 +591,10 @@ void chooseTarget(const ScreenPtr& s)
         return;
     }
     Options options;
-    autoeq::Curve own;
-    std::string text;
-    if (readFile(folder() + "/measured.csv", text) && autoeq::parseCurve(text, own, "target"))
+    if (autoeq::hasOwnTarget())
         options.push_back({"", std::string(t("x_autoeq_target_own")) + "\n" + t("x_autoeq_target_own_text")});
-    for (const char* name : kTargets)
-        if (online() || g_file_test(targetCache(name).c_str(), G_FILE_TEST_EXISTS))
+    for (const std::string& name : autoeq::targets())
+        if (online() || autoeq::haveTarget(name))
             options.push_back({name, name});
     options.push_back({"file", std::string(t("x_autoeq_from_file")) +
                                    (prefs().get("autoeq_target") == "file" ? "\n" + prefs().get("autoeq_target_name") : std::string())});
@@ -723,16 +611,12 @@ void chooseTarget(const ScreenPtr& s)
         openFiles(t("x_autoeq_target"), {".csv", ".txt"}, false, [open](const std::vector<std::string>& paths) {
             auto s = open.lock();
             std::string text;
-            autoeq::Curve curve;
             if (!s || paths.empty())
                 return;
-            if (!readFile(paths[0], text) || !autoeq::parseCurve(text, curve, "raw")) {
+            if (!readFile(paths[0], text) || !autoeq::setTargetFile(core(), files::stem(paths[0].substr(paths[0].find_last_of('/') + 1)), text)) {
                 inform(t("x_autoeq_target"), t("x_autoeq_bad_file"));
                 return;
             }
-            writeFile(folder() + "/target.txt", text);
-            prefs().set("autoeq_target_name", files::stem(paths[0].substr(paths[0].find_last_of('/') + 1)));
-            prefs().set("autoeq_target", "file");
             loadTarget(s);
         });
     });
@@ -741,20 +625,18 @@ void chooseTarget(const ScreenPtr& s)
 void toggle(const ScreenPtr& s)
 {
     if (applied()) {
-        // Back to what the DDC effect had before.
-        const std::string before = prefs().get("autoeq_restore");
-        const size_t cut = before.find('|');
-        dsp().set("ddc_file", cut == std::string::npos ? std::string() : before.substr(cut + 1));
-        dsp().set("ddc_enable", cut != std::string::npos && before.substr(0, cut) == "true");
+        autoeq::stop(core());
         toast(t("x_autoeq_stopped"));
         return;
     }
+    std::string error;
     if (s->vdc.empty())
         return;
-    prefs().set("autoeq_restore", std::string(dsp().flag("ddc_enable") ? "true" : "false") + "|" + dsp().get("ddc_file"));
-    play(s);
-    dsp().set("ddc_file", std::string("DDC/") + kWorkFile);
-    dsp().set("ddc_enable", true);
+    if (!autoeq::apply(core(), s->vdc, &error)) {
+        toast(error);
+        return;
+    }
+    s->written = s->vdc;
     toast(t(dsp().flag("powered_on") ? "x_autoeq_applied" : "x_autoeq_applied_off"));
 }
 
@@ -764,19 +646,17 @@ void saveProfile(const ScreenPtr& s)
     p.hint = t("filelibrary_new_file_name");
     p.check = [](const std::string& typed) { return archive::safeName(typed).empty() ? std::string(t("x_name_needed")) : std::string(); };
     std::weak_ptr<Screen> open = s;
-    prompt(t("x_autoeq_save"), profileName(), p, [open](const std::string& typed) {
+    prompt(t("x_autoeq_save"), autoeq::profileName(core()), p, [open](const std::string& typed) {
         auto s = open.lock();
         if (!s || s->vdc.empty())
             return;
         const std::string name = archive::safeName(typed), vdc = s->vdc;
         auto write = [name, vdc] {
             std::string error;
-            if (!files::write("DDC", name + ".vdc", vdc, true, &error)) {
+            if (autoeq::saveProfile(core(), name, vdc, &error))
+                toast(tf("x_autoeq_saved", {name}));
+            else
                 toast(error);
-                return;
-            }
-            core().filesChanged("DDC");
-            toast(tf("x_autoeq_saved", {name}));
         };
         if (files::exists("DDC", name + ".vdc"))
             confirm(t("filelibrary_file_exists"), tf("x_autoeq_replace", {name}), write, t("x_replace"));
@@ -817,7 +697,7 @@ void openAutoEq()
     s->save = textButton(t("x_autoeq_save"), [s] { saveProfile(s); });
     s->share = textButton(t("x_autoeq_export"), [s] {
         if (!s->vdc.empty())
-            saveFile(archive::safeName(profileName()) + ".vdc", s->vdc, [](bool saved) {
+            saveFile(autoeq::profileName(core()) + ".vdc", s->vdc, [](bool saved) {
                 if (saved)
                     toast(t("x_saved"));
             });

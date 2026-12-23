@@ -1,17 +1,19 @@
-// JamesDSP for Linux phones: the program. One instance runs; starting it
-// again shows the window of the one that is running, or passes it a command.
+#include "Program.h"
 #include "Benchmark.h"
 #include "Core.h"
 #include "Files.h"
 #include "Guardian.h"
-#include "Ui.h"
+#include "I18n.h"
 #include <clocale>
 #include <cstring>
 #include <glib-unix.h>
 
+namespace app {
+
 namespace {
 
-app::Core* theCore = nullptr;
+Core* theCore = nullptr;
+Front theFront;
 
 gboolean quitNow(gpointer application)
 {
@@ -21,7 +23,7 @@ gboolean quitNow(gpointer application)
 
 void startup(GApplication* application, gpointer)
 {
-    theCore = new app::Core;
+    theCore = new Core;
     if (!theCore->start())
         g_printerr("jamesdsp-mobile: the folders of the user cannot be written\n");
     i18n::load(theCore->app.get("language"));
@@ -33,6 +35,8 @@ void startup(GApplication* application, gpointer)
 
 void shutdown(GApplication*, gpointer)
 {
+    if (theFront.end)
+        theFront.end();
     // The streams go back to the output and the virtual sink is removed.
     delete theCore;
     theCore = nullptr;
@@ -80,8 +84,8 @@ int commandLine(GApplication* application, GApplicationCommandLine* line, gpoint
         command = true;
         g_application_command_line_print(line, "Power: %s\n%s", theCore->dsp.flag("powered_on") ? "on" : "off", theCore->report().c_str());
     }
-    if (!hidden && !command)
-        ui::showWindow(ADW_APPLICATION(application));
+    if (!hidden && !command && theFront.show)
+        theFront.show();
     return result;
 }
 
@@ -92,31 +96,32 @@ int localOptions(GApplication*, GVariantDict* options, gpointer)
         return 0;
     }
     if (g_variant_dict_contains(options, "benchmark"))
-        return app::benchmark();
+        return benchmark();
     return -1; // go on
-}
-
-void windowGone(GtkApplication* application, GtkWindow*, gpointer)
-{
-    // Without the option to stay, closing the window ends the program.
-    if (theCore && !theCore->app.flag("background") && !gtk_application_get_windows(application))
-        g_idle_add(quitNow, application);
 }
 
 } // namespace
 
-int main(int argc, char** argv)
+bool sideProcess(int argc, char** argv, int& status)
 {
-    if (argc > 1 && !std::strcmp(argv[1], "--guardian"))
-        return audio::guardianMain();
-    // GTK would set the locale again when it starts.
-    gtk_disable_setlocale();
+    if (argc > 1 && !std::strcmp(argv[1], "--guardian")) {
+        status = audio::guardianMain();
+        return true;
+    }
+    return false;
+}
+
+void setLocale()
+{
     std::setlocale(LC_ALL, "");
     // The DSP library and the files it shares with other versions read and
     // write numbers with a point, whatever the language.
     std::setlocale(LC_NUMERIC, "C");
+}
 
-    AdwApplication* application = adw_application_new(APP_ID, G_APPLICATION_HANDLES_COMMAND_LINE);
+int run(GApplication* application, int argc, char** argv, Front front)
+{
+    theFront = std::move(front);
     const GOptionEntry entries[] = {
         {"hidden", 0, 0, G_OPTION_ARG_NONE, nullptr, "Start without showing the window", nullptr},
         {"power", 'p', 0, G_OPTION_ARG_STRING, nullptr, "Turn the effects on or off", "on|off|toggle"},
@@ -127,13 +132,20 @@ int main(int argc, char** argv)
         {"version", 'v', 0, G_OPTION_ARG_NONE, nullptr, "Print the version", nullptr},
         {nullptr, 0, 0, G_OPTION_ARG_NONE, nullptr, nullptr, nullptr},
     };
-    g_application_add_main_option_entries(G_APPLICATION(application), entries);
+    g_application_add_main_option_entries(application, entries);
     g_signal_connect(application, "startup", G_CALLBACK(startup), nullptr);
     g_signal_connect(application, "shutdown", G_CALLBACK(shutdown), nullptr);
     g_signal_connect(application, "command-line", G_CALLBACK(commandLine), nullptr);
     g_signal_connect(application, "handle-local-options", G_CALLBACK(localOptions), nullptr);
-    g_signal_connect(application, "window-removed", G_CALLBACK(windowGone), nullptr);
-    const int status = g_application_run(G_APPLICATION(application), argc, argv);
-    g_object_unref(application);
+    const int status = g_application_run(application, argc, argv);
+    theFront = {};
     return status;
 }
+
+void windowClosed(GApplication* application)
+{
+    if (theCore && !theCore->app.flag("background"))
+        g_idle_add(quitNow, application);
+}
+
+} // namespace app
