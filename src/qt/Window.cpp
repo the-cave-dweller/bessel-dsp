@@ -8,6 +8,8 @@
 #include "CurveView.h"
 #include "Equalizers.h"
 #include "Icons.h"
+#include "Library.h"
+#include "Liveprog.h"
 #include "Loop.h"
 #include "Maps.h"
 #include "Nav.h"
@@ -71,6 +73,8 @@ void Window::addBridges()
     add("autoeq", new AutoEqBridge(ui, owner));
     qmlRegisterType<CurveView>("JamesDSP", 1, 0, "CurveView");
     qmlRegisterType<ResponseView>("JamesDSP", 1, 0, "ResponseView");
+    add("library", new Library(ui, owner));
+    liveprog::addTypes();
 }
 
 // ----------------------------------------------------------------- window

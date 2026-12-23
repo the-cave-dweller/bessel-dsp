@@ -12,6 +12,8 @@ qt_headers = files(
   'Catalogue.h',
   'CurveView.h',
   'Equalizers.h',
+  'Library.h',
+  'Liveprog.h',
   'Maps.h',
   'Nav.h',
   'ResponseView.h',
@@ -32,6 +34,8 @@ qt_sources = files(
   'Download.cpp',
   'Equalizers.cpp',
   'Icons.cpp',
+  'Library.cpp',
+  'Liveprog.cpp',
   'Loop.cpp',
   'Maps.cpp',
   'Nav.cpp',
@@ -47,6 +51,7 @@ qt_sources = files(
 qt_resources = files(
   'main.qrc',
   'equalizers.qrc',
+  'library.qrc',
   'settings.qrc',
 )
 

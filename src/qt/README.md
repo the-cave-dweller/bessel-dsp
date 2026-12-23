@@ -154,6 +154,7 @@ A row fills the width of its parent. `store` is `dsp` unless said.
 | `Icon` | `name`, `size`, `color` (that of the text around it) |
 | `Note` | `text`, `name`, `active` → `activated()` |
 | `SectionTitle`, `EmptyLabel` | `text` |
+| `HintField` | `hint`, `name` (icon): a field of one line, 44 px high, for searching |
 | `Toggle` | `checked`: only the drawing of a switch |
 | `LinkRow` | `title`, `subtitle`, `address`: opens it in the browser |
 | `AppIcon` | `name`: the icon of another program, from the theme of the system |
@@ -174,22 +175,19 @@ Icons are the ones of `data/icons` without `jd-` and `-symbolic`: `Icon { name: 
 A control that is dragged inside a page that scrolls uses a `MouseArea` whose `preventStealing` turns on once the move is
 clearly its own (see `AppSlider`); before that, the page may take the finger.
 
-## What is not built yet
+## The screens of each area
 
-| Area | Opened as | From |
-|---|---|---|
-| A. Settings, apps, profiles: **built** (`settings.qrc`, `SettingsBridge`, `Apps`, `AppIcons`) | `settings` and `settings:audio`, `appearance`, `profiles`, `backup`, `misc`, `troubleshooting`, `about`: one `pages/Settings….qml` each | bar, menu, device card, note of a problem |
-| | `apps`: the search shows from eight applications on | bar, sound settings |
-| | `profiles`: copy, delete and the outputs with settings of their own. Settings ask the same in a dialog, `settings.profileMenu()` | device card, with profiles on |
-| B. Library, Liveprog | `library:Presets` | bar |
-| | `library:DDC`, `library:Convolver`, `library:Liveprog` with `{current, none, title}`; answers `"Folder/name"`, or `""` for none | file rows, impulse responses by rate |
-| | `params`, `editor:FILE` | Liveprog card |
-
-Built:
+Each area has its own bridge, its own pages and its own `.qrc`.
 
 | Area | Opened as | What |
 |---|---|---|
-| C. Equalizers | `bands:compander_response`, `bands:eq_bands` | `pages/BandEditor.qml`, a sheet: a knob in each band, the value typed or a step at a time, presets. `EqualizerPreview` opens it with `nav.sheet("band:editor", { key })`; `Bands.qml` is only the way in by name |
+| Settings (`settings.qrc`, `SettingsBridge`, `Apps`, `AppIcons`) | `settings` and `settings:audio`, `appearance`, `profiles`, `backup`, `misc`, `troubleshooting`, `about` | one `pages/Settings….qml` each, on the bridge `settings` |
+| | `apps` | `pages/Apps.qml`, on the bridge `apps`. The search shows from eight applications on |
+| | `profiles` | `pages/Profiles.qml`: copy, delete and the outputs with settings of their own. The device card and the settings ask the same in a dialog, `settings.profileMenu()` |
+| Library and Liveprog (`library.qrc`, `Library`, `Liveprog`) | `library:FOLDER` (`Presets`, `DDC`, `Convolver`, `Liveprog`) with `{current, none, title}`; answers `"Folder/name"`, or `""` for none | `pages/Library.qml`. `library` asks and does: `rename`, `duplicate`, `remove`, `saveCopy`, `importFiles`, `newPreset`, `loadPreset`… The list is a `FileList` (`import JamesDSP.Library`) |
+| | `params` | `pages/Params.qml`, over the model `ScriptParams` (`import JamesDSP.Liveprog`) |
+| | `editor:FILE` | `pages/Editor.qml`, with `ScriptEditor` (file, colours, find, output) and `LineNumbers` |
+| Equalizers and AutoEQ (`equalizers.qrc`, `Equalizers`, `CurveView`, `AutoEqBridge`, `Catalogue`, `ResponseView`, `Download`) | `bands:compander_response`, `bands:eq_bands` | `pages/BandEditor.qml`, a sheet: a knob in each band, the value typed or a step at a time, presets. `EqualizerPreview` opens it with `nav.sheet("band:editor", { key })`; `Bands.qml` is only the way in by name |
 | | `parametric`, `graphic` | `CurveEditor.qml` with what each one has of its own. An item is written to the setting when it is finished, not while it is typed |
 | | `autoeq` | `pages/Autoeq.qml`, on the bridge `autoeq`. The fit runs in a thread, one at a time |
 | | `headphones` with `{graphic}` | the search in AutoEq, on the bridge `catalogue`. Answers the text of the graphic equalizer, or keeps the measurement |
