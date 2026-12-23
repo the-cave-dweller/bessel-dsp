@@ -17,7 +17,7 @@ por uno hecho para una pantalla chica y una batería.
 ## Qué hace
 
 - **Todos los efectos de JamesDSP:** limitador, compresor de rango dinámico, refuerzo de bajo dinámico,
-  ecualizadores multimodal, paramétrico y de respuestas arbitrarias, DDC, convolucionador, scripts
+  ecualizadores multimodal, paramétrico y de respuestas arbitrarias, ViPER-DDC, convolucionador, scripts
   de Liveprog con editor, modelado analógico, amplitud de la escena sonora, crossfeed y reverberación.
 - **Interfaz táctil** que sigue la de
   [RootlessJamesDSP](https://github.com/timschneeb/RootlessJamesDSP), la app de Android. Viene dos

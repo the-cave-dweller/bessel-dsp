@@ -17,7 +17,7 @@ with one made for a small screen and a battery.
 ## What it does
 
 - **Every effect of JamesDSP:** limiter, dynamic range compander, dynamic bass boost, multimodal,
-  parametric and arbitrary-response equalizers, DDC, convolver, Liveprog scripts with an editor,
+  parametric and arbitrary-response equalizers, ViPER-DDC, convolver, Liveprog scripts with an editor,
   analog modelling, sound stage widening, crossfeed and reverb.
 - **A touch interface** that follows the one of
   [RootlessJamesDSP](https://github.com/timschneeb/RootlessJamesDSP), the Android app. It comes twice,

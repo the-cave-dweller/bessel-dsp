@@ -63,7 +63,7 @@ the machine. On a phone, `jamesdsp-mobile --benchmark` prints the processor time
 - A change to a screen goes into both interfaces: they have the same screens, texts and settings.
 - Names, comments, log messages and commit messages in English. Comments say why, not what.
 - Texts of the interface: the keys of RootlessJamesDSP live in `data/lang/*.json` and are not edited
-  here, except the name of the DDC effect; the texts of this version go in `data/lang/own.json`, in
+  here; the texts of this version go in `data/lang/own.json`, in
   English and Spanish, with keys that start with `x_`. The program follows the language of the system:
   no text is written in the code.
 - Touch first: targets of at least 44 px, nothing that needs hover, a right click or a keyboard.

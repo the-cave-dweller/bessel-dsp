@@ -31,7 +31,7 @@ Conflicts: jamesdsp-mobile
 Replaces: jamesdsp-mobile
 Description: Sound effects for Linux phones (JamesDSP, GTK interface)
  JamesDSP processes the sound of every application: equalizers, bass
- boost, convolver, DDC, reverb, stereo widening, crossfeed, a
+ boost, convolver, ViPER-DDC, reverb, stereo widening, crossfeed, a
  dynamic range compander and scripted effects.
  .
  This is a fork of JDSP4Linux made for phones. It works on PulseAudio and
@@ -66,7 +66,7 @@ Conflicts: jamesdsp-mobile
 Replaces: jamesdsp-mobile
 Description: Sound effects for Linux phones (JamesDSP, Qt interface)
  JamesDSP processes the sound of every application: equalizers, bass
- boost, convolver, DDC, reverb, stereo widening, crossfeed, a
+ boost, convolver, ViPER-DDC, reverb, stereo widening, crossfeed, a
  dynamic range compander and scripted effects.
  .
  This is a fork of JDSP4Linux made for phones. It works on PulseAudio and
