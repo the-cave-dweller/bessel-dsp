@@ -7,6 +7,8 @@ qt_dep = dependency('qt6', version: '>= 6.8', modules: qt_modules)
 qt_headers = files(
   'App.h',
   'Cards.h',
+  'Library.h',
+  'Liveprog.h',
   'Maps.h',
   'Nav.h',
   'Status.h',
@@ -19,6 +21,8 @@ qt_sources = files(
   'App.cpp',
   'Cards.cpp',
   'Icons.cpp',
+  'Library.cpp',
+  'Liveprog.cpp',
   'Loop.cpp',
   'Maps.cpp',
   'Nav.cpp',
@@ -30,6 +34,7 @@ qt_sources = files(
 )
 # One list of QML files per area, so that they can grow side by side.
 qt_resources = files(
+  'library.qrc',
   'main.qrc',
 )
 

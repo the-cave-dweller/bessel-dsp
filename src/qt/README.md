@@ -153,6 +153,7 @@ A row fills the width of its parent. `store` is `dsp` unless said.
 | `Icon` | `name`, `size`, `color` (that of the text around it) |
 | `Note` | `text`, `name`, `active` → `activated()` |
 | `SectionTitle`, `EmptyLabel` | `text` |
+| `HintField` | `hint`, `name` (icon): a field of one line, 44 px high, for searching |
 | `Toggle` | `checked`: only the drawing of a switch |
 | `EqualizerPreview` | `title`, `key`, `route` |
 | `Bar` | the scroll bar: `ScrollBar.vertical: Bar {}` |
@@ -175,8 +176,8 @@ clearly its own (see `AppSlider`); before that, the page may take the finger.
 | A. Settings, apps, profiles | `settings`, `settings:audio`, `settings:profiles` (and `appearance`, `backup`, `misc`, `troubleshooting`, `about`) | bar, menu, device card, note of a problem |
 | | `apps` | bar |
 | | `profiles`: the choice of copying or deleting (`profileMenu()` in GTK) | device card, with profiles on |
-| B. Library, Liveprog | `library:Presets` | bar |
-| | `library:DDC`, `library:Convolver`, `library:Liveprog` with `{current, none, title}`; answers `"Folder/name"`, or `""` for none | file rows, impulse responses by rate |
-| | `params`, `editor:FILE` | Liveprog card |
+| B. Library, Liveprog: done | `library:FOLDER` (`Presets`, `DDC`, `Convolver`, `Liveprog`) | `pages/Library.qml`. `library` (`Library.h`) asks and does: `rename`, `duplicate`, `remove`, `saveCopy`, `importFiles`, `newPreset`, `loadPreset`… The list is a `FileList` (`import JamesDSP.Library`) |
+| | `params` | `pages/Params.qml`, over the model `ScriptParams` (`import JamesDSP.Liveprog`, `Liveprog.h`) |
+| | `editor:FILE` | `pages/Editor.qml`, with `ScriptEditor` (file, colours, find, output) and `LineNumbers` |
 | C. Equalizers | `bands:compander_response`, `bands:eq_bands`, `parametric`, `graphic` with `{title}` | `EqualizerPreview`: replace its inside to draw the curves |
 | | `autoeq` | DDC card |

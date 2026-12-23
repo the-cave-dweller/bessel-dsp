@@ -2,6 +2,8 @@
 #include "App.h"
 #include "Cards.h"
 #include "Icons.h"
+#include "Library.h"
+#include "Liveprog.h"
 #include "Loop.h"
 #include "Maps.h"
 #include "Nav.h"
@@ -55,6 +57,8 @@ void Window::addBridges()
     add("theme", new Theme(owner));
     add("status", new Status(app_, owner));
     add("cards", new Cards(owner));
+    add("library", new Library(ui, owner));
+    liveprog::addTypes();
 }
 
 // ----------------------------------------------------------------- window
