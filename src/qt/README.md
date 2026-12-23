@@ -50,6 +50,7 @@ An unknown key is `undefined`: settings are declared in `src/app/Defaults.h` and
 | `app` | `version`, `rtl`, `visible`, `editing` (set by the script editor while open: no toasts of script errors), `tf()`, `number(v, digits)`, `fixed(v, digits)`, `typed(text)` → number or NaN, `stem(file)`, `revert()`, `restartAudio()`, `quit()`, `openLink()`, `openFolder()` |
 | `theme` | `dark`, the 13 roles of `ui::Palette` by name (`primary`, `onPrimary`, `surfaceVariant`…), `card`, `raised` (dialogs), `fab`, `onFab`, `error`, `all` (for the picker: `[{id, title, primary}]`, title is a key of `T`) |
 | `status` | `state` (`off connecting nooutput idle running failed`), `text`, `detail`, `server`, `output`, `outputId`, `outputIcon`, `rate`, `delay`, `outputs` (`[{name, id, text, icon, kind, rate, isDefault}]`), `level` (0–1) and `load`, which move only while playing and visible |
+| `equalizers` | `presets`, `presetOf(text)`, `setGain()`, `setGains()`, and the texts of the graphic and parametric equalizers as lists and back |
 | `cards` | `rateFiles`, `setRateFile(rate, file)`, `script` (`{name, found, parameters}`), `goodImpulseSettings(text)` |
 | `ui`, `nav` | dialogs and screens, below |
 
@@ -154,7 +155,10 @@ A row fills the width of its parent. `store` is `dsp` unless said.
 | `Note` | `text`, `name`, `active` → `activated()` |
 | `SectionTitle`, `EmptyLabel` | `text` |
 | `Toggle` | `checked`: only the drawing of a switch |
-| `EqualizerPreview` | `title`, `key`, `route` |
+| `EqualizerPreview` | `title`, `key`, `route`: the curve in a card, which opens its editor |
+| `Curve` | `kind` (the key of an equalizer), `text` (what to draw instead of the setting), `knobs`, `bold`. Painted by `CurveView.cpp`, only while it can be seen |
+| `ChipRow` | chips in a line that moves sideways |
+| `NumberField` | `label`, `unit`, `from`, `to`, `digits`, `error`, `step`: function(v, ±1), `value`, `show(v)`, `check()` → `edited(value)`, only with good ones |
 | `Bar` | the scroll bar: `ScrollBar.vertical: Bar {}` |
 
 ```qml
@@ -178,5 +182,12 @@ clearly its own (see `AppSlider`); before that, the page may take the finger.
 | B. Library, Liveprog | `library:Presets` | bar |
 | | `library:DDC`, `library:Convolver`, `library:Liveprog` with `{current, none, title}`; answers `"Folder/name"`, or `""` for none | file rows, impulse responses by rate |
 | | `params`, `editor:FILE` | Liveprog card |
-| C. Equalizers | `bands:compander_response`, `bands:eq_bands`, `parametric`, `graphic` with `{title}` | `EqualizerPreview`: replace its inside to draw the curves |
-| | `autoeq` | DDC card |
+
+Built:
+
+| Area | Opened as | What |
+|---|---|---|
+| C. Equalizers | `bands:compander_response`, `bands:eq_bands` | `pages/BandEditor.qml`, a sheet: a knob in each band, the value typed or a step at a time, presets. `EqualizerPreview` opens it with `nav.sheet("band:editor", { key })`; `Bands.qml` is only the way in by name |
+| | `parametric`, `graphic` | `CurveEditor.qml` with what each one has of its own. An item is written to the setting when it is finished, not while it is typed |
+| | `autoeq` | `pages/Autoeq.qml`, on the bridge `autoeq`. The fit runs in a thread, one at a time |
+| | `headphones` with `{graphic}` | the search in AutoEq, on the bridge `catalogue`. Answers the text of the graphic equalizer, or keeps the measurement |

@@ -1,11 +1,16 @@
 #include "Window.h"
 #include "App.h"
+#include "AutoEqBridge.h"
 #include "Cards.h"
+#include "Catalogue.h"
+#include "CurveView.h"
+#include "Equalizers.h"
 #include "Icons.h"
 #include "Loop.h"
 #include "Maps.h"
 #include "Nav.h"
 #include "Program.h"
+#include "ResponseView.h"
 #include "Status.h"
 #include "Theme.h"
 #include "Ui.h"
@@ -55,6 +60,11 @@ void Window::addBridges()
     add("theme", new Theme(owner));
     add("status", new Status(app_, owner));
     add("cards", new Cards(owner));
+    add("equalizers", new Equalizers(ui, owner));
+    add("catalogue", new Catalogue(owner));
+    add("autoeq", new AutoEqBridge(ui, owner));
+    qmlRegisterType<CurveView>("JamesDSP", 1, 0, "CurveView");
+    qmlRegisterType<ResponseView>("JamesDSP", 1, 0, "ResponseView");
 }
 
 // ----------------------------------------------------------------- window
