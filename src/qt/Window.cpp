@@ -1,11 +1,14 @@
 #include "Window.h"
 #include "App.h"
+#include "AppIcons.h"
+#include "Apps.h"
 #include "Cards.h"
 #include "Icons.h"
 #include "Loop.h"
 #include "Maps.h"
 #include "Nav.h"
 #include "Program.h"
+#include "SettingsBridge.h"
 #include "Status.h"
 #include "Theme.h"
 #include "Ui.h"
@@ -55,6 +58,9 @@ void Window::addBridges()
     add("theme", new Theme(owner));
     add("status", new Status(app_, owner));
     add("cards", new Cards(owner));
+    add("settings", new SettingsBridge(ui, owner));
+    add("apps", new Apps(owner));
+    engine_->addImageProvider(QStringLiteral("application"), new AppIcons);
 }
 
 // ----------------------------------------------------------------- window

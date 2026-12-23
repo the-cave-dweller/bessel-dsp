@@ -1,0 +1,19 @@
+<RCC>
+  <qresource prefix="/">
+    <file>qml/AppIcon.qml</file>
+    <file>qml/LinkRow.qml</file>
+    <file>qml/ProfileList.qml</file>
+    <file>qml/ThemePicker.qml</file>
+    <file alias="qml/logo.png">../../data/icons/icon.png</file>
+    <file>qml/pages/Apps.qml</file>
+    <file>qml/pages/Profiles.qml</file>
+    <file>qml/pages/Settings.qml</file>
+    <file>qml/pages/SettingsAbout.qml</file>
+    <file>qml/pages/SettingsAppearance.qml</file>
+    <file>qml/pages/SettingsAudio.qml</file>
+    <file>qml/pages/SettingsBackup.qml</file>
+    <file>qml/pages/SettingsMisc.qml</file>
+    <file>qml/pages/SettingsProfiles.qml</file>
+    <file>qml/pages/SettingsTroubleshooting.qml</file>
+  </qresource>
+</RCC>

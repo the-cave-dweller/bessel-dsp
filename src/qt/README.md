@@ -155,6 +155,8 @@ A row fills the width of its parent. `store` is `dsp` unless said.
 | `SectionTitle`, `EmptyLabel` | `text` |
 | `Toggle` | `checked`: only the drawing of a switch |
 | `EqualizerPreview` | `title`, `key`, `route` |
+| `LinkRow` | `title`, `subtitle`, `address`: opens it in the browser |
+| `AppIcon` | `name`: the icon of another program, from the theme of the system |
 | `Bar` | the scroll bar: `ScrollBar.vertical: Bar {}` |
 
 ```qml
@@ -172,9 +174,9 @@ clearly its own (see `AppSlider`); before that, the page may take the finger.
 
 | Area | Opened as | From |
 |---|---|---|
-| A. Settings, apps, profiles | `settings`, `settings:audio`, `settings:profiles` (and `appearance`, `backup`, `misc`, `troubleshooting`, `about`) | bar, menu, device card, note of a problem |
-| | `apps` | bar |
-| | `profiles`: the choice of copying or deleting (`profileMenu()` in GTK) | device card, with profiles on |
+| A. Settings, apps, profiles: **built** (`settings.qrc`, `SettingsBridge`, `Apps`, `AppIcons`) | `settings` and `settings:audio`, `appearance`, `profiles`, `backup`, `misc`, `troubleshooting`, `about`: one `pages/Settings….qml` each | bar, menu, device card, note of a problem |
+| | `apps`: the search shows from eight applications on | bar, sound settings |
+| | `profiles`: copy, delete and the outputs with settings of their own. Settings ask the same in a dialog, `settings.profileMenu()` | device card, with profiles on |
 | B. Library, Liveprog | `library:Presets` | bar |
 | | `library:DDC`, `library:Convolver`, `library:Liveprog` with `{current, none, title}`; answers `"Folder/name"`, or `""` for none | file rows, impulse responses by rate |
 | | `params`, `editor:FILE` | Liveprog card |

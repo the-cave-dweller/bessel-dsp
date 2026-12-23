@@ -6,9 +6,11 @@ qt_dep = dependency('qt6', version: '>= 6.8', modules: qt_modules)
 # Classes with Q_OBJECT: every bridge between the core and QML adds its header.
 qt_headers = files(
   'App.h',
+  'Apps.h',
   'Cards.h',
   'Maps.h',
   'Nav.h',
+  'SettingsBridge.h',
   'Status.h',
   'Theme.h',
   'Ui.h',
@@ -17,12 +19,14 @@ qt_headers = files(
 qt_sources = files(
   'main.cpp',
   'App.cpp',
+  'Apps.cpp',
   'Cards.cpp',
   'Icons.cpp',
   'Loop.cpp',
   'Maps.cpp',
   'Nav.cpp',
   'Portal.cpp',
+  'SettingsBridge.cpp',
   'Status.cpp',
   'Theme.cpp',
   'Ui.cpp',
@@ -31,6 +35,7 @@ qt_sources = files(
 # One list of QML files per area, so that they can grow side by side.
 qt_resources = files(
   'main.qrc',
+  'settings.qrc',
 )
 
 executable(app_name,
