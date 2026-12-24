@@ -76,11 +76,15 @@ GPid spawn(std::vector<std::string> args)
 struct Result {
     double seconds = 0, gainDb = -200;
     int bad = 0, windows = 0;
+    double firstBad = 0, worst = 0; // seconds into the sound, and how far from the rest
+    std::vector<int> badAt;         // the windows off, counted from the first sound
+    int given = 0;                  // windows off that were already in what was played
 };
 
 // Amplitude of the tone in windows of 10 ms: a gap or a click shows as a
 // window away from the rest.
-Result analyze(const std::string& file)
+// `lead` windows after the first sound are left out, besides the last 15.
+Result analyze(const std::string& file, size_t lead = 15)
 {
     std::ifstream in(file, std::ios::binary | std::ios::ate);
     const size_t count = in ? (size_t)in.tellg() / sizeof(float) : 0;
@@ -117,10 +121,15 @@ Result analyze(const std::string& file)
         first++;
     while (last > first && level[last - 1] <= kLevel * 0.05)
         last--;
-    for (size_t i = first + 15; i + 15 < last; i++) {
+    for (size_t i = first + lead; i + 15 < last; i++) {
         r.windows++;
-        if (std::fabs(level[i] - median) > median * 0.03)
-            r.bad++;
+        const double away = std::fabs(level[i] - median) / median;
+        if (away > 0.03) {
+            r.badAt.push_back((int)(i - first));
+            if (!r.bad++)
+                r.firstBad = (i - first) / 100.0;
+            r.worst = std::max(r.worst, away);
+        }
     }
     return r;
 }
@@ -136,28 +145,60 @@ void writeTone(const std::string& file, double seconds)
 }
 
 // Plays the tone on `onto` and records what reaches `from`.
-Result play(const std::string& onto, const std::string& from, double seconds)
+Result play(const std::string& onto, const std::string& from, double seconds, size_t lead = 15)
 {
     const std::string tone = scratch + "/tone.raw", heard = scratch + "/heard.raw";
     writeTone(tone, seconds);
     unlink(heard.c_str());
     const std::string format = "--format=float32le", rate = "--rate=" + std::to_string(kRate);
     GPid rec = spawn({"parec", "--device=" + from + ".monitor", format, rate, "--channels=2", "--raw", "--latency-msec=20", heard});
+    // A second recorder at the way in: a gap that the player itself leaves, on
+    // a busy machine, is not of the service.
+    const bool through = onto == kSink;
+    const std::string fed = scratch + "/fed.raw";
+    unlink(fed.c_str());
+    GPid tap = through ? spawn({"parec", "--device=" + onto + ".monitor", format, rate, "--channels=2", "--raw", "--latency-msec=20", fed}) : 0;
     waitFor([] { return false; }, 0.5);
     GPid player = spawn({"pacat", "--device=" + onto, format, rate, "--channels=2", "--raw", "--latency-msec=40", tone});
     int status = 0;
     waitFor([&] { return waitpid(player, &status, WNOHANG) == player; }, seconds + 10);
     waitFor([] { return false; }, 1.0);
     kill(rec, SIGINT);
+    if (tap)
+        kill(tap, SIGINT);
     waitFor([&] { return waitpid(rec, &status, WNOHANG) == rec; }, 3);
-    return analyze(heard);
+    if (tap)
+        waitFor([&] { return waitpid(tap, &status, WNOHANG) == tap; }, 3);
+    Result r = analyze(heard, lead);
+    if (through && r.bad) {
+        const Result in = analyze(fed, lead);
+        for (int at : r.badAt)
+            for (int other : in.badAt)
+                if (std::abs(at - other) <= 3) {
+                    r.given++;
+                    break;
+                }
+        r.bad -= r.given;
+    }
+    return r;
 }
 
 std::string describe(const Result& r)
 {
-    char text[160];
-    std::snprintf(text, sizeof text, "%.2f s, gain %+.2f dB, %d of %d windows off", r.seconds, r.gainDb, r.bad, r.windows);
+    char text[260];
+    int used = std::snprintf(text, sizeof text, "%.2f s, gain %+.2f dB, %d of %d windows off", r.seconds, r.gainDb, r.bad, r.windows);
+    if (r.bad || r.given)
+        used += std::snprintf(text + used, sizeof text - used, ", the first at %.2f s, the worst by %.0f %%", r.firstBad, r.worst * 100);
+    if (r.given)
+        std::snprintf(text + used, sizeof text - used, ", %d more came with the tone itself", r.given);
     return text;
+}
+
+// With the dropouts the service has counted since it started, to tell its own
+// from those of the player and the recorder of this test.
+std::string describe(const Result& r, audio::Service& service)
+{
+    return describe(r) + ", dropouts " + std::to_string(service.meter().dropouts);
 }
 
 bool good(const Result& r, double seconds)
@@ -250,9 +291,11 @@ int main(int argc, char** argv)
     std::snprintf(text, sizeof text, "%u Hz, delay %.0f ms, load %.1f %%, dropouts %u", st.rate, st.delayMs, m.load * 100, m.dropouts);
     check(m.dropouts == 0, "no dropouts", text);
 
-    // Started on the output: the service has to bring it over.
-    r = play("jdsp_test_out", "jdsp_test_out", 4);
-    check(good(r, 4), "a stream of a listed application is moved", describe(r));
+    // Started on the output: the service has to bring it over. Until it hears
+    // of the stream a moment of it may play as it is, and then the effects add
+    // their delay: the first half second is the handover, not the result.
+    r = play("jdsp_test_out", "jdsp_test_out", 4, 50);
+    check(good(r, 4), "a stream of a listed application is moved", describe(r, service));
 
     check(waitFor([&] { return state == audio::State::Idle; }, 12), "pauses when nothing plays");
 
@@ -261,7 +304,7 @@ int main(int argc, char** argv)
     service.setOptions(options);
     waitFor([] { return false; }, 0.5);
     r = play(kSink, "jdsp_test_out2", 4);
-    check(good(r, 4), "follows a change of output", describe(r));
+    check(good(r, 4), "follows a change of output", describe(r, service));
 
     // Excluded now: it has to stay on the output, unprocessed.
     options.output = "jdsp_test_out";
@@ -283,7 +326,7 @@ int main(int argc, char** argv)
     service.setOptions(options);
     check(waitFor([&] { return state == audio::State::Idle && sinkExists(kSink); }, 10), "turned on: the sink is back");
     r = play(kSink, "jdsp_test_out", 3);
-    check(good(r, 3), "tone after turning on again", describe(r));
+    check(good(r, 3), "tone after turning on again", describe(r, service));
 
     service.stop();
     check(!sinkExists(kSink), "stopped: the sink goes");

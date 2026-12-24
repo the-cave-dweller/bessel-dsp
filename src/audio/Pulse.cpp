@@ -279,7 +279,8 @@ Meter Service::meter()
     Meter m;
     m.peak = peak_.exchange(0.0f);
     m.load = load_.load();
-    m.dropouts = dropouts_.load() + buffer_.underruns();
+    // A jump ahead after a stall is heard as much as running out of sound.
+    m.dropouts = dropouts_.load() + buffer_.underruns() + buffer_.overruns();
     return m;
 }
 
