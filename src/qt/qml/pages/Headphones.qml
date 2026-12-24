@@ -86,7 +86,7 @@ AppPage {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "close"
                 size: 20
-                text: T.geq_reset
+                text: T.eq_preset_clear
                 onClicked: field.clear()
             }
         }
