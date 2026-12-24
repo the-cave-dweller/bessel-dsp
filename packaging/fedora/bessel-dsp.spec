@@ -97,3 +97,4 @@ Both keep the same settings.
 %{_datadir}/applications/io.github.the_cave_dweller.BesselDSP.desktop
 %{_datadir}/metainfo/io.github.the_cave_dweller.BesselDSP.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/io.github.the_cave_dweller.BesselDSP.svg
+%{_datadir}/icons/hicolor/symbolic/apps/io.github.the_cave_dweller.BesselDSP-symbolic.svg
