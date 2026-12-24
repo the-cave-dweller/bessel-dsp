@@ -33,6 +33,9 @@ Las mismas pantallas en Qt, para Plasma Mobile y Plasma:
 - **En tu idioma:** sigue el idioma del sistema, con las traducciones de la app de Android, y puedes
   elegir otro en los ajustes.
 - **Preajustes y copias de seguridad** en el formato de la app de Android: pasan de una a la otra.
+- **Tus ajustes de JamesDSP para Linux:** su `audio.conf` y sus preajustes `.conf` entran desde
+  Ajustes → Copia de seguridad o desde los preajustes de la biblioteca, con sus respuestas de impulso,
+  archivos DDC y scripts, y quedan guardados como preajustes de este programa.
 - **Elegir qué apps se procesan:** todas menos las que dejes fuera, o solo las que elijas, como en la
   versión de PipeWire de JDSP4Linux. Los sonidos de notificación quedan fuera salvo que los quieras dentro.
 - **AutoEQ:** elige tus audífonos entre las mediciones de [AutoEq](https://github.com/jaakkopasanen/AutoEq)
