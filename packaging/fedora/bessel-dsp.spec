@@ -8,12 +8,12 @@
 # Apart from the build folders of who works in this checkout.
 %global _vpath_builddir build-rpm-%{ui}
 
-Name:           jamesdsp-mobile-%{ui}
+Name:           bessel-dsp-%{ui}
 # The file meson.build takes the version from: rpmbuild runs in the checkout.
 Version:        %(cat VERSION)
 Release:        1%{?dist}
 License:        GPL-3.0-only
-URL:            https://github.com/the-cave-dweller/jamesdsp-linux-mobile
+URL:            https://github.com/the-cave-dweller/bessel-dsp
 # No Source: the repository is private, so the checkout is what is built, with
 # rpmbuild --build-in-place.
 
@@ -23,13 +23,13 @@ BuildRequires:  meson >= 1.0
 BuildRequires:  pkgconfig(gio-unix-2.0) >= 2.66
 BuildRequires:  pkgconfig(libpulse) >= 12
 %if "%{ui}" == "gtk"
-Summary:        JamesDSP sound effects for Linux phones and desktops (GTK 4 interface)
+Summary:        Sound effects for Linux phones and desktops (libadwaita interface)
 BuildRequires:  pkgconfig(gtk4) >= 4.12
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.5
 BuildRequires:  pkgconfig(libsoup-3.0)
-Conflicts:      jamesdsp-mobile-qt
+Conflicts:      bessel-dsp-qt
 %else
-Summary:        JamesDSP sound effects for Linux phones and desktops (Qt 6 interface)
+Summary:        Sound effects for Linux phones and desktops (Qt 6 interface)
 BuildRequires:  cmake(Qt6Core) >= 6.8
 BuildRequires:  cmake(Qt6Quick) >= 6.8
 BuildRequires:  cmake(Qt6QuickControls2) >= 6.8
@@ -41,30 +41,30 @@ Requires:       ca-certificates
 Requires:       qt6-qtbase-gui%{?_isa} >= 6.8
 Requires:       qt6-qtdeclarative%{?_isa} >= 6.8
 Requires:       qt6-qtsvg%{?_isa} >= 6.8
-Conflicts:      jamesdsp-mobile-gtk
+Conflicts:      bessel-dsp-gtk
 %endif
 Requires:       hicolor-icon-theme
 # Provided by both pipewire-pulseaudio and pulseaudio.
 Requires:       pulseaudio-daemon
 Recommends:     xdg-desktop-portal
-Provides:       jamesdsp-mobile = %{version}-%{release}
+Provides:       bessel-dsp = %{version}-%{release}
 
 %description
-JamesDSP processes the sound of every application: equalizers, bass boost,
+BesselDSP processes the sound of every application: equalizers, bass boost,
 convolver, ViPER-DDC, reverb, stereo widening, crossfeed, a dynamic range
 compander and scripted effects.
 
-This is a fork of JDSP4Linux made for phones. It works on PulseAudio and on
-PipeWire, pauses itself while nothing plays, and has a touch interface that
-follows the one of RootlessJamesDSP, the Android app. Presets and backups can
-be exchanged with it.
+It is built on the engine of JamesDSP and continues JDSP4Linux, for phones and
+desktops. It works on PulseAudio and on PipeWire, pauses itself while nothing
+plays, and has a touch interface that follows the one of RootlessJamesDSP, the
+Android app. Presets and backups can be exchanged with it.
 
 %if "%{ui}" == "gtk"
 This package has the interface made with GTK 4 and libadwaita, for Phosh and
-GNOME. Install jamesdsp-mobile-qt instead on Plasma and other Qt desktops.
+GNOME. Install bessel-dsp-qt instead on Plasma and other Qt desktops.
 %else
 This package has the interface made with Qt 6 Quick, for Plasma Mobile, Plasma
-and other Qt desktops. Install jamesdsp-mobile-gtk instead on Phosh and GNOME.
+and other Qt desktops. Install bessel-dsp-gtk instead on Phosh and GNOME.
 Both keep the same settings.
 %endif
 
@@ -92,8 +92,8 @@ Both keep the same settings.
 
 %files
 %license LICENSE
-%{_bindir}/jamesdsp-mobile
-%{_datadir}/jamesdsp-mobile/
-%{_datadir}/applications/io.github.the_cave_dweller.JamesDSP.desktop
-%{_datadir}/metainfo/io.github.the_cave_dweller.JamesDSP.metainfo.xml
-%{_datadir}/icons/hicolor/scalable/apps/io.github.the_cave_dweller.JamesDSP.svg
+%{_bindir}/bessel-dsp
+%{_datadir}/bessel-dsp/
+%{_datadir}/applications/io.github.the_cave_dweller.BesselDSP.desktop
+%{_datadir}/metainfo/io.github.the_cave_dweller.BesselDSP.metainfo.xml
+%{_datadir}/icons/hicolor/scalable/apps/io.github.the_cave_dweller.BesselDSP.svg

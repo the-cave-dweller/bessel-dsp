@@ -56,27 +56,28 @@ It talks the PulseAudio protocol, so it works the same on PulseAudio and on Pipe
 
 ## Install
 
-Debian 13 (trixie) or newer, or a system based on it, on a phone or a computer. GitHub Actions builds
-the packages on every change: open the latest run of *Build* under *Actions*, download
-`bessel-dsp-arm64` (phones) or `bessel-dsp-amd64`, unpack it, and let the script pick the
-interface that suits your desktop:
+GitHub Actions builds the packages on every change, for ARM64 (phones) and x86-64. No version has been
+released yet: open the latest run of the workflow under *Actions* and download the one for your system.
 
-```sh
-sh install.sh
-```
-
-Or choose it yourself. The two packages replace each other and keep your settings:
-
-| Package | Interface | For |
+| System | Workflow and download | Install |
 | --- | --- | --- |
-| `bessel-dsp-gtk` | GTK 4, libadwaita | Phosh, GNOME |
-| `bessel-dsp-qt` | Qt 6 Quick | Plasma Mobile, Plasma |
+| Debian 13 (trixie) or newer, and systems based on it | *Build*: `bessel-dsp-arm64`, `bessel-dsp-amd64` | `sh install.sh` |
+| Alpine 3.25, postmarketOS | *Distributions*: `bessel-dsp-alpine-aarch64`, `-x86_64` | `apk add --allow-untrusted ./bessel-dsp-gtk-*.apk` |
+| Fedora 45 | *Distributions*: `bessel-dsp-fedora-aarch64`, `-x86_64` | `sudo dnf install ./bessel-dsp-gtk-*.rpm` |
+| Arch Linux | *Distributions*: `bessel-dsp-arch-x86_64` | `sudo pacman -U bessel-dsp-gtk-*.pkg.tar.zst` |
+
+Each download has two packages, which replace each other and keep your settings: `-gtk` (GTK 4 and
+libadwaita, for Phosh and GNOME) and `-qt` (Qt 6 Quick, for Plasma Mobile and Plasma). On Debian,
+`install.sh` picks the one that suits your desktop; to choose it yourself:
 
 ```sh
 sudo apt install ./bessel-dsp-gtk_*.deb
 ```
 
-No version has been released yet. To build both packages yourself:
+That line in a terminal is also the way on a phone whose software centre does not install package
+files. The notes of each distribution are in [`packaging/`](packaging).
+
+To build the Debian packages yourself:
 
 ```sh
 sudo apt install devscripts equivs
@@ -84,8 +85,8 @@ sudo mk-build-deps --install --remove debian/control
 dpkg-buildpackage -us -uc -b
 ```
 
-On other distributions (meson, libpulse, and GTK ≥ 4.12 with libadwaita ≥ 1.5 and libsoup 3, or
-Qt ≥ 6.8 with its Quick, Controls and SVG modules):
+Anywhere else (meson, libpulse, and GTK ≥ 4.12 with libadwaita ≥ 1.5 and libsoup 3, or Qt ≥ 6.8 with
+its Quick, Controls and SVG modules):
 
 ```sh
 meson setup build -Dui=gtk    # or -Dui=qt
@@ -108,9 +109,9 @@ files, scripts) in `~/.local/share/bessel-dsp`.
 
 ## State
 
-Tested on an x86-64 computer with PipeWire, and by the automatic builds on arm64 and amd64 against a
-real PulseAudio and a real PipeWire. **It has not been tried on a phone yet**: reports from real devices
-are very welcome.
+Tested on an x86-64 computer with PipeWire, and by the automatic builds on arm64 and amd64 (Debian,
+Alpine and Fedora on both, Arch on amd64) against a real PulseAudio and, on Debian, a real PipeWire too.
+**It has not been tried on a phone yet**: reports from real devices are very welcome.
 
 ## Contributing
 

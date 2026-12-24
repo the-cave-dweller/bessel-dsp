@@ -3,7 +3,7 @@
 # Fedora: docker run --rm -v "$PWD":/src -w /src fedora:45 sh packaging/fedora/ci.sh
 distro=fedora
 . /src/packaging/ci-lib.sh
-spec=packaging/fedora/jamesdsp-mobile.spec
+spec=packaging/fedora/bessel-dsp.spec
 
 step "Tools"
 cat /etc/fedora-release
@@ -42,22 +42,22 @@ dnf -y -q remove '*-devel' > /dev/null
 no_toolkits
 
 step "Install the GTK package"
-dnf -y install "$out"/jamesdsp-mobile-gtk-*.rpm
+dnf -y install "$out"/bessel-dsp-gtk-*.rpm
 rpm -qa | grep -E '^(gtk4|libadwaita|libsoup3|pulseaudio|pipewire-pulseaudio|glycin|librsvg2|glibc|gcc)-[0-9l]' | sort
 try "Program (GTK)" check_program
 try "Screens of the GTK interface" as_user "sh tests/ui_smoke.sh gtk"
 
 # Takes the place of pipewire-pulseaudio if that came with the package.
 dnf -y -q install --allowerasing pulseaudio pulseaudio-utils
-rpm -q pulseaudio jamesdsp-mobile-gtk
+rpm -q pulseaudio bessel-dsp-gtk
 try "Audio service on PulseAudio" as_user "sh tests/pulse_bench.sh build-rpm-gtk"
 
 step "Install the Qt package"
-dnf -y install --allowerasing "$out"/jamesdsp-mobile-qt-*.rpm
-if rpm -q jamesdsp-mobile-gtk; then echo "FAIL the GTK package is still installed"; exit 1; fi
+dnf -y install --allowerasing "$out"/bessel-dsp-qt-*.rpm
+if rpm -q bessel-dsp-gtk; then echo "FAIL the GTK package is still installed"; exit 1; fi
 rpm -qa | grep -E '^qt6-' | sort
 ls /usr/lib64/qt6/plugins/platforms /usr/lib64/qt6/plugins/tls /usr/lib64/qt6/plugins/imageformats
-jamesdsp-mobile --version
+bessel-dsp --version
 try "Screens of the Qt interface" as_user "sh tests/ui_smoke.sh qt"
 
 finish

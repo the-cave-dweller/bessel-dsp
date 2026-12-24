@@ -4,7 +4,7 @@ set -eu
 src=/src
 user=builder
 home=/home/$user
-tree=$home/jamesdsp
+tree=$home/bessel-dsp
 out=$src/out/$distro
 
 step() { printf '\n==== %s\n' "$*"; }
@@ -37,8 +37,8 @@ no_toolkits() {
 }
 
 check_program() {
-    jamesdsp-mobile --version
-    jamesdsp-mobile --benchmark
+    bessel-dsp --version
+    bessel-dsp --benchmark
 }
 
 # A check that fails is remembered, so that one run shows all of them.

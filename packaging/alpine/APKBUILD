@@ -1,16 +1,16 @@
-pkgname=jamesdsp-mobile-gtk
+pkgname=bessel-dsp-gtk
 # The file meson.build takes the version from. abuild sets startdir.
 pkgver=$(cat "${startdir:-$PWD}/../../VERSION")
 pkgrel=0
-pkgdesc="JamesDSP sound effects for Linux phones and desktops (GTK 4 interface)"
-url="https://github.com/the-cave-dweller/jamesdsp-linux-mobile"
+pkgdesc="Sound effects for Linux phones and desktops, on the engine of JamesDSP (libadwaita interface)"
+url="https://github.com/the-cave-dweller/bessel-dsp"
 arch="aarch64 x86_64"
 license="GPL-3.0-only"
 # "pulseaudio" is also provided by pipewire-pulse: either satisfies it, and
 # PulseAudio is what gets installed when there is neither.
 # The SVG loader arrives with gdk-pixbuf, the TLS of libsoup with libsoup3.
 # apk has nothing like Recommends: the README tells of xdg-desktop-portal.
-depends="hicolor-icon-theme pulseaudio !jamesdsp-mobile-qt"
+depends="hicolor-icon-theme pulseaudio !bessel-dsp-qt"
 makedepends="
 	glib-dev
 	gtk4.0-dev
@@ -24,11 +24,11 @@ makedepends="
 	qt6-qtsvg-dev
 	samurai
 	"
-provides="jamesdsp-mobile=$pkgver-r$pkgrel"
-replaces="jamesdsp-mobile-qt"
+provides="bessel-dsp=$pkgver-r$pkgrel"
+replaces="bessel-dsp-qt"
 # The main package is the GTK one and the Qt one is split from it: a package
-# named jamesdsp-mobile would clash with the name both provide.
-subpackages="jamesdsp-mobile-qt:_qt"
+# named bessel-dsp would clash with the name both provide.
+subpackages="bessel-dsp-qt:_qt"
 # No source: the repository is private, so the checkout is what is built.
 source=""
 builddir="$startdir/../.."
@@ -64,14 +64,14 @@ package() {
 }
 
 _qt() {
-	pkgdesc="JamesDSP sound effects for Linux phones and desktops (Qt 6 interface)"
+	pkgdesc="Sound effects for Linux phones and desktops, on the engine of JamesDSP (Qt 6 interface)"
 	# What is loaded at run time and no linked library brings: the QML
 	# modules, the SVG image plugin, the Wayland platform plugin.
 	depends="ca-certificates hicolor-icon-theme pulseaudio
 		qt6-qtbase-wayland qt6-qtdeclarative qt6-qtsvg
-		!jamesdsp-mobile-gtk"
-	provides="jamesdsp-mobile=$pkgver-r$pkgrel"
-	replaces="jamesdsp-mobile-gtk"
+		!bessel-dsp-gtk"
+	provides="bessel-dsp=$pkgver-r$pkgrel"
+	replaces="bessel-dsp-gtk"
 
 	meson install -C "$srcdir/build-qt" --destdir "$subpkgdir" --no-rebuild
 }

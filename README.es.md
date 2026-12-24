@@ -56,27 +56,28 @@ Habla el protocolo de PulseAudio, así que funciona igual con PulseAudio y con P
 
 ## Instalar
 
-Debian 13 (trixie) o más nuevo, o un sistema basado en él, en un teléfono o en una computadora. GitHub
-Actions compila los paquetes con cada cambio: abre la última ejecución de *Build* en *Actions*,
-descarga `bessel-dsp-arm64` (teléfonos) o `bessel-dsp-amd64`, descomprímelo, y deja que el
-guion elija la interfaz que va con tu escritorio:
+GitHub Actions compila los paquetes con cada cambio, para ARM64 (teléfonos) y x86-64. Todavía no hay
+ninguna versión publicada: abre la última ejecución del flujo en *Actions* y descarga el de tu sistema.
 
-```sh
-sh install.sh
-```
-
-O elígela tú. Los dos paquetes se reemplazan entre sí y conservan tus ajustes:
-
-| Paquete | Interfaz | Para |
+| Sistema | Flujo y descarga | Instalar |
 | --- | --- | --- |
-| `bessel-dsp-gtk` | GTK 4, libadwaita | Phosh, GNOME |
-| `bessel-dsp-qt` | Qt 6 Quick | Plasma Mobile, Plasma |
+| Debian 13 (trixie) o más nuevo, y sistemas basados en él | *Build*: `bessel-dsp-arm64`, `bessel-dsp-amd64` | `sh install.sh` |
+| Alpine 3.25, postmarketOS | *Distributions*: `bessel-dsp-alpine-aarch64`, `-x86_64` | `apk add --allow-untrusted ./bessel-dsp-gtk-*.apk` |
+| Fedora 45 | *Distributions*: `bessel-dsp-fedora-aarch64`, `-x86_64` | `sudo dnf install ./bessel-dsp-gtk-*.rpm` |
+| Arch Linux | *Distributions*: `bessel-dsp-arch-x86_64` | `sudo pacman -U bessel-dsp-gtk-*.pkg.tar.zst` |
+
+Cada descarga trae dos paquetes, que se reemplazan entre sí y conservan tus ajustes: `-gtk` (GTK 4 y
+libadwaita, para Phosh y GNOME) y `-qt` (Qt 6 Quick, para Plasma Mobile y Plasma). En Debian,
+`install.sh` elige el que va con tu escritorio; para elegirlo tú:
 
 ```sh
 sudo apt install ./bessel-dsp-gtk_*.deb
 ```
 
-Todavía no hay ninguna versión publicada. Para compilar los dos paquetes tú mismo:
+Esa línea en una terminal es también el camino en un teléfono cuyo centro de software no instala
+archivos de paquete. Las notas de cada distribución están en [`packaging/`](packaging).
+
+Para compilar tú mismo los paquetes de Debian:
 
 ```sh
 sudo apt install devscripts equivs
@@ -84,7 +85,7 @@ sudo mk-build-deps --install --remove debian/control
 dpkg-buildpackage -us -uc -b
 ```
 
-En otras distribuciones (meson, libpulse, y GTK ≥ 4.12 con libadwaita ≥ 1.5 y libsoup 3, o Qt ≥ 6.8
+En cualquier otro sistema (meson, libpulse, y GTK ≥ 4.12 con libadwaita ≥ 1.5 y libsoup 3, o Qt ≥ 6.8
 con sus módulos Quick, Controls y SVG):
 
 ```sh
@@ -109,8 +110,9 @@ archivos `.vdc`, scripts) en `~/.local/share/bessel-dsp`.
 ## Estado
 
 Probado en una computadora x86-64 con PipeWire, y por las compilaciones automáticas en arm64 y amd64
-contra un PulseAudio real y un PipeWire real. **Todavía no se ha probado en un teléfono**: los reportes
-desde equipos reales son muy bienvenidos.
+(Debian, Alpine y Fedora en las dos, Arch en amd64) contra un PulseAudio real y, en Debian, también
+contra un PipeWire real. **Todavía no se ha probado en un teléfono**: los reportes desde equipos reales
+son muy bienvenidos.
 
 ## Contribuir
 

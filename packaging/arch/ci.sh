@@ -42,7 +42,7 @@ no_toolkits
 install_file() { yes | LC_ALL=C pacman -U "$1"; }
 
 step "Install the GTK package"
-install_file "$out"/jamesdsp-mobile-gtk-*.pkg.tar.zst
+install_file "$out"/bessel-dsp-gtk-*.pkg.tar.zst
 pacman -Q gtk4 libadwaita libsoup3 librsvg glibc gcc
 pacman -Qq | grep -x -e pulseaudio -e pipewire-pulse
 try "Program (GTK)" check_program
@@ -52,14 +52,14 @@ try "Screens of the GTK interface" as_user "sh tests/ui_smoke.sh gtk"
 # empty package pulse-native-provider; both sound servers provide that name.
 pacman -R --noconfirm pulse-native-provider
 yes | LC_ALL=C pacman -S --needed pulseaudio
-try "Audio service on PulseAudio" as_user "sh tests/pulse_bench.sh $home/build/jamesdsp-mobile/src/build-gtk"
+try "Audio service on PulseAudio" as_user "sh tests/pulse_bench.sh $home/build/bessel-dsp/src/build-gtk"
 
 step "Install the Qt package"
-install_file "$out"/jamesdsp-mobile-qt-*.pkg.tar.zst
-if pacman -Q jamesdsp-mobile-gtk 2>/dev/null; then echo "FAIL the GTK package is still installed"; exit 1; fi
+install_file "$out"/bessel-dsp-qt-*.pkg.tar.zst
+if pacman -Q bessel-dsp-gtk 2>/dev/null; then echo "FAIL the GTK package is still installed"; exit 1; fi
 pacman -Q | grep -E '^qt6-'
 ls /usr/lib/qt6/plugins/platforms /usr/lib/qt6/plugins/tls /usr/lib/qt6/plugins/imageformats
-jamesdsp-mobile --version
+bessel-dsp --version
 try "Screens of the Qt interface" as_user "sh tests/ui_smoke.sh qt"
 
 finish

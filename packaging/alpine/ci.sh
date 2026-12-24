@@ -34,14 +34,14 @@ for file in "$out"/*.apk; do
 done
 
 step "Stack of the threads, as asked in the APKBUILD"
-readelf -lW "$tree/packaging/alpine/src/build-gtk/src/gtk/jamesdsp-mobile" | grep 'GNU_STACK.* 0x200000 '
+readelf -lW "$tree/packaging/alpine/src/build-gtk/src/gtk/bessel-dsp" | grep 'GNU_STACK.* 0x200000 '
 
 step "Remove what the build needed"
 apk del --no-cache .build
 no_toolkits
 
 step "Install the GTK package"
-apk add --no-cache --allow-untrusted "$out"/jamesdsp-mobile-gtk-*.apk
+apk add --no-cache --allow-untrusted "$out"/bessel-dsp-gtk-*.apk
 apk list --installed 2>/dev/null | grep -E '^(gtk4.0|libadwaita|libsoup3|pulseaudio|pipewire-pulse|glycin-svg|librsvg|musl)-[0-9]'
 try "Program (GTK)" check_program
 try "Screens of the GTK interface" as_user "sh tests/ui_smoke.sh gtk"
@@ -51,15 +51,15 @@ try "Audio service on PulseAudio" as_user "sh tests/pulse_bench.sh packaging/alp
 
 step "Install the Qt package"
 # apk does not remove what was installed by name to make room for another.
-if apk add --no-cache --allow-untrusted "$out"/jamesdsp-mobile-qt-*.apk; then
+if apk add --no-cache --allow-untrusted "$out"/bessel-dsp-qt-*.apk; then
     echo "FAIL both packages were accepted"; exit 1
 fi
-apk del --no-cache jamesdsp-mobile-gtk
-apk add --no-cache --allow-untrusted "$out"/jamesdsp-mobile-qt-*.apk
-if apk info -e jamesdsp-mobile-gtk; then echo "FAIL the GTK package is still installed"; exit 1; fi
+apk del --no-cache bessel-dsp-gtk
+apk add --no-cache --allow-untrusted "$out"/bessel-dsp-qt-*.apk
+if apk info -e bessel-dsp-gtk; then echo "FAIL the GTK package is still installed"; exit 1; fi
 apk list --installed 2>/dev/null | grep -E '^qt6-'
 ls /usr/lib/qt6/plugins/platforms /usr/lib/qt6/plugins/tls /usr/lib/qt6/plugins/imageformats
-jamesdsp-mobile --version
+bessel-dsp --version
 try "Screens of the Qt interface" as_user "sh tests/ui_smoke.sh qt"
 
 finish
