@@ -48,7 +48,7 @@ for latency in 0 1 2; do
     echo "--- buffer $latency"
     "$build/tests/pulse_test" run "$assets" "$latency" || status=1
 done
-left=$(pactl list short sinks | grep -c bessel_dsp || true)
+left=$(pactl list short sinks | grep -c -E "jdsp_test_sink|bessel_dsp_sink" || true)
 if [ "$left" != "0" ]; then
     echo "FAIL the virtual sink was left behind"
     status=1
