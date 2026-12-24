@@ -33,7 +33,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates devscripts equivs build-essential \
-            pulseaudio pulseaudio-utils python3 xvfb xauth dbus adwaita-icon-theme librsvg2-common locales \
+            pulseaudio pulseaudio-utils python3 python3-apt xvfb xauth dbus adwaita-icon-theme librsvg2-common locales \
             fonts-dejavu-core
           # A language with a decimal comma, for the test that the DSP library reads its files right in one.
           localedef -i de_DE -f UTF-8 de_DE.UTF-8
@@ -58,6 +58,13 @@ jobs:
             dpkg-deb --info out/bessel-dsp-${ui}_*.deb
             dpkg-deb --contents out/bessel-dsp-${ui}_*.deb | grep -v /assets/ | head -30
           done
+
+      # What a graphical installer asks of a package file before it installs it:
+      # a size, and dependencies that APT can satisfy. Before either is installed,
+      # as the two do not live together. Not the ones with debug symbols, which
+      # need their program installed.
+      - name: The packages as an installer reads them
+        run: python3 tools/check_deb.py out/bessel-dsp-gtk_*.deb out/bessel-dsp-qt_*.deb
 
       - name: Install the GTK package
         run: apt-get install -y --no-install-recommends ./out/bessel-dsp-gtk_*_${{ matrix.arch }}.deb
