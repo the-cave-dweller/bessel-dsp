@@ -1,11 +1,14 @@
-# JamesDSP for Linux phones
+<p align="center"><img src="data/icons/icon.png" width="96" alt=""></p>
+
+# BesselDSP
 
 [Español](README.es.md)
 
-System-wide sound effects for phones and tablets that run Debian (Mobian and the like), with a touch
-interface. It is a fork of [JDSP4Linux](https://github.com/Audio4Linux/JDSP4Linux) that keeps the
-effects of [JamesDSP](https://github.com/james34602/JamesDSPManager) and replaces the desktop program
-with one made for a small screen and a battery.
+System-wide sound effects for Linux phones and desktops, with a touch interface made with GTK 4 and
+libadwaita, and the same one in Qt 6. It runs on the engine of
+[JamesDSP](https://github.com/james34602/JamesDSPManager) by James Fung, continues
+[JDSP4Linux](https://github.com/Audio4Linux/JDSP4Linux), and trades the desktop program for one made
+for a small screen and a battery.
 
 <p>
   <img src="docs/img/en/main.png" width="24%" alt="Main page">
@@ -26,10 +29,12 @@ The same screens in Qt, for Plasma Mobile and Plasma:
 - **Every effect of JamesDSP:** limiter, dynamic range compander, dynamic bass boost, multimodal,
   parametric and arbitrary-response equalizers, ViPER-DDC, convolver, Liveprog scripts with an editor,
   analog modelling, sound stage widening, crossfeed and reverb.
-- **A touch interface** that follows the one of
+- **Made for a phone:** a touch interface that follows the one of
   [RootlessJamesDSP](https://github.com/timschneeb/RootlessJamesDSP), the Android app. It comes twice,
   with the same screens and the same settings: in GTK 4 and libadwaita for Phosh and GNOME, and in
   Qt 6 Quick for Plasma Mobile and Plasma. Both adapt to a desktop window.
+- **Its own colours:** the themes Bessel, Magma and Aurora, next to the ones of the Android app and
+  the accent colour of the system, in light and dark.
 - **In your language:** it follows the language of the system, with the translations of the Android
   app, and you can pick another one in the settings.
 - **Presets and backups** in the format of the Android app: they go from one to the other.
@@ -44,7 +49,7 @@ The same screens in Qt, for Plasma Mobile and Plasma:
 - **Magma bass and Aurora clarity:** two effects of this project next to the ones of JamesDSP. Bass in
   three characters, Velvet, Granite and Abyss; clarity in three more, Edge, Breeze and Prism.
 - **Easy on the battery:** it stops processing while nothing plays, redraws nothing while nothing
-  changes, and `jamesdsp-mobile --benchmark` tells you what the effects cost on your processor.
+  changes, and `bessel-dsp --benchmark` tells you what the effects cost on your processor.
 
 It talks the PulseAudio protocol, so it works the same on PulseAudio and on PipeWire (through
 `pipewire-pulse`); there is nothing to choose.
@@ -53,7 +58,7 @@ It talks the PulseAudio protocol, so it works the same on PulseAudio and on Pipe
 
 Debian 13 (trixie) or newer, or a system based on it, on a phone or a computer. GitHub Actions builds
 the packages on every change: open the latest run of *Build* under *Actions*, download
-`jamesdsp-mobile-arm64` (phones) or `jamesdsp-mobile-amd64`, unpack it, and let the script pick the
+`bessel-dsp-arm64` (phones) or `bessel-dsp-amd64`, unpack it, and let the script pick the
 interface that suits your desktop:
 
 ```sh
@@ -64,11 +69,11 @@ Or choose it yourself. The two packages replace each other and keep your setting
 
 | Package | Interface | For |
 | --- | --- | --- |
-| `jamesdsp-mobile-gtk` | GTK 4, libadwaita | Phosh, GNOME |
-| `jamesdsp-mobile-qt` | Qt 6 Quick | Plasma Mobile, Plasma |
+| `bessel-dsp-gtk` | GTK 4, libadwaita | Phosh, GNOME |
+| `bessel-dsp-qt` | Qt 6 Quick | Plasma Mobile, Plasma |
 
 ```sh
-sudo apt install ./jamesdsp-mobile-gtk_*.deb
+sudo apt install ./bessel-dsp-gtk_*.deb
 ```
 
 No version has been released yet. To build both packages yourself:
@@ -89,22 +94,23 @@ ninja -C build && sudo ninja -C build install
 
 ## Use
 
-Open **JamesDSP** and turn it on. From a terminal or a script:
+Open **BesselDSP** and turn it on. From a terminal or a script:
 
 ```sh
-jamesdsp-mobile --power toggle        # on | off | toggle
-jamesdsp-mobile --load-preset Rock
-jamesdsp-mobile --status
-jamesdsp-mobile --hidden              # start without the window
+bessel-dsp --power toggle        # on | off | toggle
+bessel-dsp --load-preset Rock
+bessel-dsp --status
+bessel-dsp --hidden              # start without the window
 ```
 
-Your settings are in `~/.config/jamesdsp-mobile`, and the library (presets, impulse responses, `.vdc`
-files, scripts) in `~/.local/share/jamesdsp-mobile`.
+Your settings are in `~/.config/bessel-dsp`, and the library (presets, impulse responses, `.vdc`
+files, scripts) in `~/.local/share/bessel-dsp`.
 
 ## State
 
-Tested on an x86-64 computer with PipeWire, and by the automatic builds on arm64 and amd64 with a real
-PulseAudio. **It has not been tried on a phone yet**: reports from real devices are very welcome.
+Tested on an x86-64 computer with PipeWire, and by the automatic builds on arm64 and amd64 against a
+real PulseAudio and a real PipeWire. **It has not been tried on a phone yet**: reports from real devices
+are very welcome.
 
 ## Contributing
 
@@ -113,13 +119,20 @@ take pull requests made with generative AI.
 
 ## Credits and licence
 
-GNU GPL version 3, see [LICENSE](LICENSE).
+GNU GPL version 3, see [LICENSE](LICENSE). BesselDSP stands on the work of others:
 
-- [JamesDSP](https://github.com/james34602/JamesDSPManager) by James Fung: the DSP library.
-- [JDSP4Linux](https://github.com/Audio4Linux/JDSP4Linux) by Tim Schneeberger (ThePBone) and
-  contributors: the program this is a fork of.
+- [JamesDSP](https://github.com/james34602/JamesDSPManager) by James Fung (james34602): the sound
+  engine, every effect it has. It is in `libjamesdsp/`, with its name and its licence.
+- [JDSP4Linux](https://github.com/Audio4Linux/JDSP4Linux) by Tim Schneeberger (ThePBone) and its
+  contributors: the program this one continues.
 - [RootlessJamesDSP](https://github.com/timschneeb/RootlessJamesDSP) by Tim Schneeberger: the interface
-  this one follows, and its translations.
-- [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen (MIT): measurements and targets,
-  downloaded when you ask for them.
-- Icons from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
+  this one follows, and its translators, whose texts it uses.
+- [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen (MIT) and the people who measured
+  the headphones: measurements and targets, downloaded when you ask for them.
+- Inside the engine: [EEL2](https://www.cockos.com/EEL2/) by Cockos, and code by Erik de Castro Lopo,
+  David Reid, Ivano Primi, Daniel A. Atkinson and others, as each file says.
+- Icons from Material Icons by Google and [Material Design Icons](https://pictogrammers.com/library/mdi/)
+  by Pictogrammers (Apache 2.0).
+- [GTK and libadwaita](https://www.gnome.org/) by GNOME, and [Qt](https://www.qt.io/).
+
+The name is the one of the Bessel filter, the one that keeps the shape of a wave.
