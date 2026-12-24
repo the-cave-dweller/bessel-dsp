@@ -1,0 +1,44 @@
+name: Distributions
+
+on:
+  push:
+    branches: [ci-distros]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: distributions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: ${{ matrix.distro }} ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # postmarketOS is built on Alpine. Nothing in the image tells which of
+          # its releases uses this version: compare with /etc/alpine-release on the phone.
+          - { distro: alpine, arch: aarch64, runner: ubuntu-24.04-arm, image: 'alpine:3.25' }
+          - { distro: alpine, arch: x86_64, runner: ubuntu-24.04, image: 'alpine:3.25' }
+          - { distro: fedora, arch: aarch64, runner: ubuntu-24.04-arm, image: 'fedora:45' }
+          - { distro: fedora, arch: x86_64, runner: ubuntu-24.04, image: 'fedora:45' }
+          # The official image of Arch Linux is x86-64 only.
+          - { distro: arch, arch: x86_64, runner: ubuntu-24.04, image: 'archlinux:base-devel' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # By hand and not with "container:": the actions do not run inside Alpine
+      # on ARM runners, and this way the three distros are alike.
+      - name: Build and test in ${{ matrix.image }}
+        run: docker run --rm -v "$PWD":/src -w /src ${{ matrix.image }} sh packaging/${{ matrix.distro }}/ci.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jamesdsp-mobile-${{ matrix.distro }}-${{ matrix.arch }}
+          path: out/${{ matrix.distro }}/*
+          if-no-files-found: error

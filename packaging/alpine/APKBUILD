@@ -1,0 +1,74 @@
+pkgname=jamesdsp-mobile-gtk
+# The file meson.build takes the version from. abuild sets startdir.
+pkgver=$(cat "${startdir:-$PWD}/../../VERSION")
+pkgrel=0
+pkgdesc="JamesDSP sound effects for Linux phones and desktops (GTK 4 interface)"
+url="https://github.com/the-cave-dweller/jamesdsp-linux-mobile"
+arch="aarch64 x86_64"
+license="GPL-3.0-only"
+# "pulseaudio" is also provided by pipewire-pulse: either satisfies it, and
+# PulseAudio is what gets installed when there is neither.
+# The SVG loader arrives with gdk-pixbuf, the TLS of libsoup with libsoup3.
+# Nothing here is optional in the way of Recommends: file dialogs of the
+# system need xdg-desktop-portal, which Phosh and Plasma Mobile already have.
+depends="hicolor-icon-theme pulseaudio !jamesdsp-mobile-qt"
+makedepends="
+	glib-dev
+	gtk4.0-dev
+	libadwaita-dev
+	libsoup3-dev
+	meson
+	pkgconf
+	pulseaudio-dev
+	qt6-qtbase-dev
+	qt6-qtdeclarative-dev
+	qt6-qtsvg-dev
+	samurai
+	"
+provides="jamesdsp-mobile=$pkgver-r$pkgrel"
+replaces="jamesdsp-mobile-qt"
+# The main package is the GTK one and the Qt one is split from it: a package
+# named jamesdsp-mobile would clash with the name both provide.
+subpackages="jamesdsp-mobile-qt:_qt"
+# No source: the repository is private, so the checkout is what is built.
+source=""
+builddir="$startdir/../.."
+
+_configure() {
+	local ui="$1"; shift
+	# Not abuild-meson, which turns LTO on. Buildtype "plain": the flags of
+	# abuild.conf decide.
+	meson setup "$srcdir/build-$ui" "$builddir" \
+		--prefix=/usr --buildtype=plain --wrap-mode=nodownload \
+		-Db_lto=false -Dui="$ui" "$@"
+	meson compile -C "$srcdir/build-$ui" ${JOBS:+-j "$JOBS"}
+}
+
+build() {
+	# The AutoEq search of the GTK interface must not vanish without libsoup.
+	_configure gtk -Dautoeq=enabled
+	_configure qt
+}
+
+check() {
+	# The tests cover the engine and the core, the same in both builds. Some
+	# are slow on small boards.
+	meson test -C "$srcdir/build-gtk" --no-rebuild --print-errorlogs --timeout-multiplier 4
+}
+
+package() {
+	meson install -C "$srcdir/build-gtk" --destdir "$pkgdir" --no-rebuild
+}
+
+_qt() {
+	pkgdesc="JamesDSP sound effects for Linux phones and desktops (Qt 6 interface)"
+	# What is loaded at run time and no linked library brings: the QML
+	# modules, the SVG image plugin, the Wayland platform plugin.
+	depends="ca-certificates hicolor-icon-theme pulseaudio
+		qt6-qtbase-wayland qt6-qtdeclarative qt6-qtsvg
+		!jamesdsp-mobile-gtk"
+	provides="jamesdsp-mobile=$pkgver-r$pkgrel"
+	replaces="jamesdsp-mobile-gtk"
+
+	meson install -C "$srcdir/build-qt" --destdir "$subpkgdir" --no-rebuild
+}

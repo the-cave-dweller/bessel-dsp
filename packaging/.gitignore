@@ -1,0 +1,5 @@
+# What abuild and makepkg leave next to their build files.
+/*/src/
+/*/pkg/
+/*/tmp/
+*.pkg.tar.zst
