@@ -14,6 +14,13 @@ with one made for a small screen and a battery.
   <img src="docs/img/en/equalizer.png" width="24%" alt="Equalizer">
 </p>
 
+The same screens in Qt, for Plasma Mobile and Plasma:
+
+<p>
+  <img src="docs/img/en/qt-main.png" width="24%" alt="Main page, Qt interface">
+  <img src="docs/img/en/qt-equalizer.png" width="24%" alt="Equalizer, Qt interface">
+</p>
+
 ## What it does
 
 - **Every effect of JamesDSP:** limiter, dynamic range compander, dynamic bass boost, multimodal,

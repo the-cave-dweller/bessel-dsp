@@ -14,6 +14,13 @@ por uno hecho para una pantalla chica y una batería.
   <img src="docs/img/es/equalizer.png" width="24%" alt="Ecualizador">
 </p>
 
+Las mismas pantallas en Qt, para Plasma Mobile y Plasma:
+
+<p>
+  <img src="docs/img/es/qt-main.png" width="24%" alt="Página principal, interfaz Qt">
+  <img src="docs/img/es/qt-equalizer.png" width="24%" alt="Ecualizador, interfaz Qt">
+</p>
+
 ## Qué hace
 
 - **Todos los efectos de JamesDSP:** limitador, compresor de rango dinámico, refuerzo de bajo dinámico,
