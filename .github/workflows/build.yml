@@ -72,6 +72,15 @@ jobs:
           chmod -R a+rX .
           runuser -u bench -- sh tests/pulse_bench.sh "$PWD/build-gtk" "$PWD/data/assets"
 
+      # The same test on PipeWire, which phones use more and more. Installing it
+      # may remove PulseAudio: the step above has already run, and the later
+      # ones need no sound server. pactl, pacat, parec and dbus-run-session are
+      # there since the first step.
+      - name: Audio service on PipeWire
+        run: |
+          apt-get install -y --no-install-recommends pipewire pipewire-bin pipewire-pulse wireplumber
+          runuser -u bench -- sh tests/pipewire_bench.sh "$PWD/build-gtk" "$PWD/data/assets"
+
       - name: Screens of the GTK interface
         run: runuser -u bench -- sh tests/ui_smoke.sh gtk
 
