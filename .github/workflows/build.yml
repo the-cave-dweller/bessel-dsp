@@ -81,6 +81,8 @@ jobs:
           apt-get install -y --no-install-recommends ./out/jamesdsp-mobile-qt_*_${{ matrix.arch }}.deb
           dpkg -s jamesdsp-mobile-gtk 2>/dev/null | grep -q "Status: install ok installed" && { echo "the GTK package is still installed"; exit 1; }
           jamesdsp-mobile --version
+          # The search of headphones downloads over HTTPS.
+          ls /usr/lib/*/qt6/plugins/tls/
 
       - name: Screens of the Qt interface
         run: runuser -u bench -- sh tests/ui_smoke.sh qt
