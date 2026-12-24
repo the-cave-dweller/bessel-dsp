@@ -1,4 +1,4 @@
-Source: jamesdsp-mobile
+Source: bessel-dsp
 Section: sound
 Priority: optional
 Maintainer: the-cave-dweller <the-cave-dweller@users.noreply.github.com>
@@ -16,33 +16,34 @@ Build-Depends: debhelper-compat (= 13),
                qt6-declarative-dev (>= 6.8),
                qt6-svg-dev (>= 6.8)
 Standards-Version: 4.7.0
-Homepage: https://github.com/the-cave-dweller/jamesdsp-linux-mobile
+Homepage: https://github.com/the-cave-dweller/bessel-dsp
 Rules-Requires-Root: no
 
-Package: jamesdsp-mobile-gtk
+Package: bessel-dsp-gtk
 Architecture: any
 Depends: ${shlibs:Depends},
          ${misc:Depends},
          librsvg2-common,
          pulseaudio | pipewire-pulse
 Recommends: xdg-desktop-portal
-Provides: jamesdsp-mobile
-Conflicts: jamesdsp-mobile
-Replaces: jamesdsp-mobile
-Description: Sound effects for Linux phones (JamesDSP, GTK interface)
- JamesDSP processes the sound of every application: equalizers, bass
+Provides: bessel-dsp
+Conflicts: bessel-dsp
+Replaces: bessel-dsp
+Description: Sound effects for Linux phones and desktops (libadwaita interface)
+ BesselDSP processes the sound of every application: equalizers, bass
  boost, convolver, ViPER-DDC, reverb, stereo widening, crossfeed, a
  dynamic range compander and scripted effects.
  .
- This is a fork of JDSP4Linux made for phones. It works on PulseAudio and
- on PipeWire, pauses itself while nothing plays, and has a touch interface
- that follows the one of RootlessJamesDSP, the Android app. Presets and
- backups can be exchanged with it.
+ It is built on the engine of JamesDSP and continues JDSP4Linux, for
+ phones and desktops. It works on PulseAudio and on PipeWire, pauses
+ itself while nothing plays, and has a touch interface that follows the
+ one of RootlessJamesDSP, the Android app. Presets and backups can be
+ exchanged with it.
  .
  This package has the interface made with GTK 4 and libadwaita, for Phosh
- and GNOME. Install jamesdsp-mobile-qt instead on Plasma and other Qt desktops.
+ and GNOME. Install bessel-dsp-qt instead on Plasma and other Qt desktops.
 
-Package: jamesdsp-mobile-qt
+Package: bessel-dsp-qt
 Architecture: any
 Depends: ${shlibs:Depends},
          ${misc:Depends},
@@ -62,19 +63,20 @@ Depends: ${shlibs:Depends},
          qt6-wayland,
          pulseaudio | pipewire-pulse
 Recommends: xdg-desktop-portal
-Provides: jamesdsp-mobile
-Conflicts: jamesdsp-mobile
-Replaces: jamesdsp-mobile
-Description: Sound effects for Linux phones (JamesDSP, Qt interface)
- JamesDSP processes the sound of every application: equalizers, bass
+Provides: bessel-dsp
+Conflicts: bessel-dsp
+Replaces: bessel-dsp
+Description: Sound effects for Linux phones and desktops (Qt interface)
+ BesselDSP processes the sound of every application: equalizers, bass
  boost, convolver, ViPER-DDC, reverb, stereo widening, crossfeed, a
  dynamic range compander and scripted effects.
  .
- This is a fork of JDSP4Linux made for phones. It works on PulseAudio and
- on PipeWire, pauses itself while nothing plays, and has a touch interface
- that follows the one of RootlessJamesDSP, the Android app. Presets and
- backups can be exchanged with it.
+ It is built on the engine of JamesDSP and continues JDSP4Linux, for
+ phones and desktops. It works on PulseAudio and on PipeWire, pauses
+ itself while nothing plays, and has a touch interface that follows the
+ one of RootlessJamesDSP, the Android app. Presets and backups can be
+ exchanged with it.
  .
  This package has the interface made with Qt 6 Quick, for Plasma Mobile,
- Plasma and other Qt desktops. Install jamesdsp-mobile-gtk instead on
+ Plasma and other Qt desktops. Install bessel-dsp-gtk instead on
  Phosh and GNOME. Both keep the same settings.

@@ -19,8 +19,8 @@ override_dh_auto_test:
 	dh_auto_test --builddirectory=build-gtk -- --timeout-multiplier 4
 
 override_dh_auto_install:
-	dh_auto_install --builddirectory=build-gtk --destdir=debian/jamesdsp-mobile-gtk
-	dh_auto_install --builddirectory=build-qt --destdir=debian/jamesdsp-mobile-qt
+	dh_auto_install --builddirectory=build-gtk --destdir=debian/bessel-dsp-gtk
+	dh_auto_install --builddirectory=build-qt --destdir=debian/bessel-dsp-qt
 
 override_dh_auto_clean:
 	dh_auto_clean --builddirectory=build-gtk

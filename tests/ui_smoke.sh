@@ -35,11 +35,11 @@ for screen in $screens; do
     log="$work/$(printf %s "$screen" | tr ':/' '__').log"
     open=$screen
     [ "$screen" = main ] && open=
-    JAMESDSP_OPEN=$open xvfb-run -a -s "-screen 0 360x720x24" dbus-run-session -- sh -c '
-        jamesdsp-mobile & app=$!
+    BESSEL_OPEN=$open xvfb-run -a -s "-screen 0 360x720x24" dbus-run-session -- sh -c '
+        bessel-dsp & app=$!
         sleep 4
-        jamesdsp-mobile --status >/dev/null 2>&1
-        jamesdsp-mobile --quit
+        bessel-dsp --status >/dev/null 2>&1
+        bessel-dsp --quit
         wait $app' > "$log" 2>&1
     code=$?
     if [ "$code" != 0 ] || grep -q -E "$complaint" "$log"; then

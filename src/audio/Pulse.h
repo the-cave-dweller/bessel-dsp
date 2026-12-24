@@ -1,9 +1,9 @@
-// JamesDSP on PulseAudio, and on PipeWire through its PulseAudio server.
+// The effects on PulseAudio, and on PipeWire through its PulseAudio server.
 //
 // A virtual sink receives the applications. Its monitor is recorded, run
 // through the engine and played on the real output:
 //
-//   applications -> jamesdsp_sink -> monitor -> engine -> output sink
+//   applications -> bessel_dsp_sink -> monitor -> engine -> output sink
 //
 // What it takes from the PipeWire flavour of JDSP4Linux, which the PulseAudio
 // one lacked:
@@ -77,7 +77,7 @@ struct Options {
     double idleSeconds = 5;            // pause after this long with nothing playing; 0 never pauses
     bool keepVolume = true;            // the virtual sink stays at 100 %
     bool route = true;                 // move the streams of the applications
-    std::string sinkName = "jamesdsp_sink";
+    std::string sinkName = "bessel_dsp_sink";
 };
 
 struct Status {

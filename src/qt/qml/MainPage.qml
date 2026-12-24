@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Controls.Material
 
 AppPage {
-    title: "JamesDSP"
+    title: "BesselDSP"
     main: true
 
     // What stops the sound from being processed, and the way out of it.

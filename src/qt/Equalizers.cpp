@@ -128,7 +128,7 @@ QVariantMap Equalizers::readApo(const QString& path) const
 void Equalizers::exportApo(const QVariantList& bands, double preamp)
 {
     Ui* ui = ui_;
-    ui_->saveFile(QStringLiteral("JamesDSP PEQ.txt"), toApo(bands, preamp).toUtf8(), [ui](bool saved) {
+    ui_->saveFile(QStringLiteral("BesselDSP PEQ.txt"), toApo(bands, preamp).toUtf8(), [ui](bool saved) {
         if (saved)
             ui->toast(QString::fromUtf8(i18n::t("peq_export_success")));
     });

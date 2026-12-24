@@ -604,7 +604,7 @@ Error restoreBackup(const std::string& bytes, const std::string& libraryRoot, bo
 std::string backupName()
 {
     GDateTime* now = g_date_time_new_now_local();
-    char* name = g_date_time_format(now, "jamesdsp_backup_%Y-%m-%d_%H-%M.tar.gz");
+    char* name = g_date_time_format(now, "besseldsp_backup_%Y-%m-%d_%H-%M.tar.gz");
     std::string out = name;
     g_free(name);
     g_date_time_unref(now);

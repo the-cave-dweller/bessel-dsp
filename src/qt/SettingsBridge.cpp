@@ -206,7 +206,7 @@ QString SettingsBridge::report() const { return QString::fromStdString(app::core
 
 void SettingsBridge::saveReport()
 {
-    ui_->saveFile(QStringLiteral("jamesdsp-report.txt"), report().toUtf8(), std::function<void(bool)>([this](bool saved) {
+    ui_->saveFile(QStringLiteral("bessel-dsp-report.txt"), report().toUtf8(), std::function<void(bool)>([this](bool saved) {
         if (saved)
             ui_->toast(text("x_saved"));
     }));

@@ -27,7 +27,7 @@ private:
     bool failed_ = false;
 };
 
-// The child: `jamesdsp-mobile --guardian`, with the pipe as standard input.
+// The child: `bessel-dsp --guardian`, with the pipe as standard input.
 int guardianMain();
 
 } // namespace audio

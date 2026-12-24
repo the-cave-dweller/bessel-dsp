@@ -1,13 +1,13 @@
 // Where things are kept. Settings in the configuration folder of the user,
 // the files of the effects (impulse responses, DDC, scripts, presets) in the
-// data folder, both under jamesdsp-mobile.
+// data folder, both under bessel-dsp.
 #pragma once
 #include <string>
 
 namespace paths {
 
-std::string config();    // $XDG_CONFIG_HOME/jamesdsp-mobile
-std::string library();   // $XDG_DATA_HOME/jamesdsp-mobile: Convolver, DDC, Liveprog, Presets
+std::string config();    // $XDG_CONFIG_HOME/bessel-dsp
+std::string library();   // $XDG_DATA_HOME/bessel-dsp: Convolver, DDC, Liveprog, Presets
 std::string profiles();  // settings of each output
 std::string assets();    // the files that come with the program
 std::string autostart(); // the desktop entry that starts it with the session

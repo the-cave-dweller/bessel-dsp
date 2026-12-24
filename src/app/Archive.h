@@ -30,6 +30,6 @@ Error presetValues(const std::string& bytes, app::Values& values);
 std::string makeBackup(const app::Values& values, const std::string& libraryRoot);        // .tar.gz
 // clean: empty the libraries first. files: how many library files were written.
 Error restoreBackup(const std::string& bytes, const std::string& libraryRoot, bool clean, app::Values& values, int* files);
-std::string backupName();                                    // jamesdsp_backup_YYYY-MM-DD_HH-MM.tar.gz
+std::string backupName();                                    // besseldsp_backup_YYYY-MM-DD_HH-MM.tar.gz
 
 } // namespace archive

@@ -1,4 +1,4 @@
-// JamesDSP for Linux phones, with the interface made with Qt Quick.
+// BesselDSP, with the interface made with Qt Quick.
 #include "Program.h"
 #include "Window.h"
 #include <QCoreApplication>

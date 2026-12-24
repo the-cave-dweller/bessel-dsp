@@ -1,7 +1,7 @@
 // What the active script lets one change.
 import QtQuick
 import QtQuick.Controls.Material
-import JamesDSP.Liveprog
+import BesselDSP.Liveprog
 import ".."
 
 AppPage {

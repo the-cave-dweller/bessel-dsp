@@ -96,6 +96,15 @@ void load(const std::string& language)
             merge(strings);
         merge(own[active.c_str()]);
     }
+    // The texts of the Android app that name the program say the name of this one.
+    for (const char* key : {"editor_engine_down", "editor_engine_down_title", "revert_confirmation"}) {
+        const auto it = table.find(key);
+        if (it == table.end())
+            continue;
+        std::string& text = it->second;
+        for (size_t at = text.find("JamesDSP"); at != std::string::npos; at = text.find("JamesDSP", at + 9))
+            text.replace(at, 8, "BesselDSP");
+    }
 }
 
 const std::string& current() { return active; }

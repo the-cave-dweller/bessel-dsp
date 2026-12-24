@@ -54,7 +54,7 @@ Ui::Check nameCheck(const std::string& folder, const std::string& extension, con
 // ------------------------------------------------------------------ files
 Library::Library(Ui* ui, QObject* parent) : QObject(parent), ui_(ui)
 {
-    static const int type = qmlRegisterType<FileList>("JamesDSP.Library", 1, 0, "FileList");
+    static const int type = qmlRegisterType<FileList>("BesselDSP.Library", 1, 0, "FileList");
     Q_UNUSED(type)
 }
 

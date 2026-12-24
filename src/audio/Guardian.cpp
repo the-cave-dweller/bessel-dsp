@@ -120,7 +120,7 @@ int guardianMain()
 
     alarm(10); // never hang around
     pa_mainloop* loop = pa_mainloop_new();
-    pa_context* context = pa_context_new(pa_mainloop_get_api(loop), "JamesDSP guardian");
+    pa_context* context = pa_context_new(pa_mainloop_get_api(loop), "BesselDSP guardian");
     if (pa_context_connect(context, nullptr, PA_CONTEXT_NOAUTOSPAWN, nullptr) < 0)
         return 1;
     for (;;) {

@@ -8,7 +8,7 @@ namespace fs = std::filesystem;
 namespace paths {
 
 namespace {
-const char* kName = "jamesdsp-mobile";
+const char* kName = "bessel-dsp";
 }
 
 std::string config() { return std::string(g_get_user_config_dir()) + "/" + kName; }
@@ -19,7 +19,7 @@ std::string autostart() { return std::string(g_get_user_config_dir()) + "/autost
 std::string assets()
 {
     // Set by the tests and when running from the build folder.
-    if (const char* dir = g_getenv("JAMESDSP_ASSETS"))
+    if (const char* dir = g_getenv("BESSEL_ASSETS"))
         return dir;
     return PKGDATADIR "/assets";
 }

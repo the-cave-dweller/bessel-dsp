@@ -525,7 +525,7 @@ public:
                           aliveWith<const std::vector<std::string>&>([this](const std::vector<std::string>& paths) { import(paths.front()); }));
             }),
             chip("launch", t("peq_export"), [this] {
-                saveFile("JamesDSP PEQ.txt", eq::toApo(items_, preamp()), [](bool ok) {
+                saveFile("BesselDSP PEQ.txt", eq::toApo(items_, preamp()), [](bool ok) {
                     if (ok)
                         toast(t("peq_export_success"));
                 });

@@ -34,7 +34,7 @@ sudo apt install build-essential meson ninja-build pkgconf libpulse-dev \
   qt6-base-dev qt6-declarative-dev qt6-svg-dev
 meson setup build -Dui=gtk         # or -Dui=qt, in a folder of its own
 ninja -C build
-JAMESDSP_ASSETS=$PWD/data/assets build/src/gtk/jamesdsp-mobile
+BESSEL_ASSETS=$PWD/data/assets build/src/gtk/bessel-dsp
 ```
 
 Both Debian packages: `dpkg-buildpackage -us -uc -b`.
@@ -53,7 +53,7 @@ python3 tools/check_strings.py           # every text the program asks for exist
 ```
 
 `tests/pulse_bench.sh` starts a PulseAudio of its own with null sinks; it does not touch the sound of
-the machine. On a phone, `jamesdsp-mobile --benchmark` prints the processor time the effects take.
+the machine. On a phone, `bessel-dsp --benchmark` prints the processor time the effects take.
 
 ## Code
 

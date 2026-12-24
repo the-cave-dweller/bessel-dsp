@@ -1,4 +1,4 @@
-// JamesDSP for Linux phones, with the interface made with GTK and libadwaita.
+// BesselDSP, with the interface made with GTK and libadwaita.
 #include "Program.h"
 #include "Ui.h"
 

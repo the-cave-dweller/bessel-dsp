@@ -96,7 +96,7 @@ int benchmark()
         {"equalizer and bass", &light}, {"plus enhancers, reverb, widening, tube", &usual}, {"every effect", &heavy}};
     const struct { const char* name; unsigned block; } sizes[] = {{"short", 256}, {"balanced", 512}, {"long", 2048}};
 
-    std::printf("JamesDSP %s, 48 kHz stereo, one core. Share of the time of each block.\n\n", APP_VERSION);
+    std::printf("BesselDSP %s, 48 kHz stereo, one core. Share of the time of each block.\n\n", APP_VERSION);
     std::printf("%-42s %-10s %8s %8s\n", "effects", "buffer", "average", "worst");
     double worstUsual[3] = {0, 0, 0};
     for (const auto& c : cases) {

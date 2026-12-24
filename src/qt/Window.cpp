@@ -72,8 +72,8 @@ void Window::addBridges()
     add("equalizers", new Equalizers(ui, owner));
     add("catalogue", new Catalogue(owner));
     add("autoeq", new AutoEqBridge(ui, owner));
-    qmlRegisterType<CurveView>("JamesDSP", 1, 0, "CurveView");
-    qmlRegisterType<ResponseView>("JamesDSP", 1, 0, "ResponseView");
+    qmlRegisterType<CurveView>("BesselDSP", 1, 0, "CurveView");
+    qmlRegisterType<ResponseView>("BesselDSP", 1, 0, "ResponseView");
     add("library", new Library(ui, owner));
     liveprog::addTypes();
 }
@@ -87,18 +87,18 @@ bool Window::startQt()
         return true;
     // Qt would abort the program, and the sound with it.
     if (qEnvironmentVariableIsEmpty("DISPLAY") && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") && qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) {
-        g_printerr("jamesdsp-mobile: there is no display to show the window on\n");
+        g_printerr("bessel-dsp: there is no display to show the window on\n");
         return false;
     }
-    QCoreApplication::setApplicationName(QStringLiteral("jamesdsp-mobile"));
+    QCoreApplication::setApplicationName(QStringLiteral("bessel-dsp"));
     QCoreApplication::setApplicationVersion(QStringLiteral(APP_VERSION));
-    QGuiApplication::setApplicationDisplayName(QStringLiteral("JamesDSP"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("BesselDSP"));
     QGuiApplication::setDesktopFileName(QStringLiteral(APP_ID));
     qt_ = std::make_unique<QGuiApplication>(argc_, argv_);
     if (std::strcmp(std::setlocale(LC_NUMERIC, nullptr), "C") != 0)
         app::setLocale();
     if (!loop::attach()) {
-        g_printerr("jamesdsp-mobile: this Qt was built without GLib, and the program runs in its main loop\n");
+        g_printerr("bessel-dsp: this Qt was built without GLib, and the program runs in its main loop\n");
         qt_.reset();
         return false;
     }
@@ -160,7 +160,7 @@ void Window::build()
     lookAtVisibility();
 
     // For screenshots and tests: opens a screen right away.
-    const QString wanted = qEnvironmentVariable("JAMESDSP_OPEN");
+    const QString wanted = qEnvironmentVariable("BESSEL_OPEN");
     if (wanted == QLatin1String("every-file")) {
         // Every QML file through the compiler of this Qt, also the ones that
         // only a dialog or a menu loads. A complaint names its file and line.

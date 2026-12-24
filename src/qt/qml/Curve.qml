@@ -2,7 +2,7 @@
 // the setting `kind`, which is its key; an editor gives it another `text`.
 import QtQuick
 import QtQuick.Controls.Material
-import JamesDSP
+import BesselDSP
 
 CurveView {
     id: root

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/io/github/the_cave_dweller/JamesDSP">
+  <gresource prefix="/io/github/the_cave_dweller/BesselDSP">
     <file compressed="true">style.css</file>
     <file compressed="true">lang/af.json</file>
     <file compressed="true">lang/ar.json</file>
@@ -100,7 +100,7 @@
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-waveform-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-content-copy-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-translate-symbolic.svg</file>
-    <file compressed="true" preprocess="xml-stripblanks" alias="icons/scalable/apps/io.github.the_cave_dweller.JamesDSP.svg">icons/icon.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="icons/scalable/apps/io.github.the_cave_dweller.BesselDSP.svg">icons/icon.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-woofer-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">icons/scalable/actions/jd-spark-symbolic.svg</file>
   </gresource>

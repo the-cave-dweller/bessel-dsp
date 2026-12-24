@@ -1,12 +1,12 @@
-pkgbase=jamesdsp-mobile
-pkgname=(jamesdsp-mobile-gtk jamesdsp-mobile-qt)
+pkgbase=bessel-dsp
+pkgname=(bessel-dsp-gtk bessel-dsp-qt)
 # Read from the file meson.build takes the version from. A pkgver() function
 # would make makepkg rewrite this PKGBUILD inside the checkout.
 # makepkg sets startdir; namcap sources this file without it, from this folder.
 pkgver=$(<"${startdir:-$PWD}/../../VERSION")
 pkgrel=1
 arch=(x86_64 aarch64)
-url='https://github.com/the-cave-dweller/jamesdsp-linux-mobile'
+url='https://github.com/the-cave-dweller/bessel-dsp'
 license=(GPL-3.0-only)
 makedepends=(meson ninja pkgconf
              glib2 libpulse
@@ -41,25 +41,25 @@ _package() {
   meson install -C "$srcdir/build-$1" --destdir "$pkgdir" --no-rebuild
 }
 
-package_jamesdsp-mobile-gtk() {
-  pkgdesc='JamesDSP sound effects for Linux phones and desktops (GTK 4 interface)'
+package_bessel-dsp-gtk() {
+  pkgdesc='Sound effects for Linux phones and desktops, on the engine of JamesDSP (libadwaita interface)'
   depends=(glibc libgcc libstdc++ glib2 libpulse gtk4 libadwaita libsoup3 pango cairo
            librsvg hicolor-icon-theme pulse-native-provider)
   optdepends=('xdg-desktop-portal: file dialogs')
-  provides=(jamesdsp-mobile)
-  conflicts=(jamesdsp-mobile)
+  provides=(bessel-dsp)
+  conflicts=(bessel-dsp)
 
   _package gtk
 }
 
-package_jamesdsp-mobile-qt() {
-  pkgdesc='JamesDSP sound effects for Linux phones and desktops (Qt 6 interface)'
+package_bessel-dsp-qt() {
+  pkgdesc='Sound effects for Linux phones and desktops, on the engine of JamesDSP (Qt 6 interface)'
   depends=(glibc libgcc libstdc++ glib2 libpulse qt6-base qt6-declarative
            qt6-svg qt6-wayland ca-certificates hicolor-icon-theme
            pulse-native-provider)
   optdepends=('xdg-desktop-portal: file dialogs')
-  provides=(jamesdsp-mobile)
-  conflicts=(jamesdsp-mobile)
+  provides=(bessel-dsp)
+  conflicts=(bessel-dsp)
 
   _package qt
 }

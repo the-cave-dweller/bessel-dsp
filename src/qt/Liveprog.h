@@ -13,7 +13,7 @@
 #include <memory>
 
 namespace liveprog {
-void addTypes(); // import JamesDSP.Liveprog
+void addTypes(); // import BesselDSP.Liveprog
 }
 
 // The parameters of the active script. Writing `value` changes the file.

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=JamesDSP
+Name=BesselDSP
 GenericName=Audio effects
 GenericName[es]=Efectos de sonido
 Comment=Sound effects for everything that plays on the phone
@@ -9,6 +9,6 @@ Exec=@BINARY@
 Icon=@APP_ID@
 Terminal=false
 Categories=AudioVideo;Audio;@TOOLKIT@;
-Keywords=equalizer;bass;reverb;convolver;effects;ecualizador;
+Keywords=equalizer;bass;reverb;convolver;effects;ecualizador;DSP;JamesDSP;
 StartupNotify=true
 X-Purism-FormFactor=Workstation;Mobile;

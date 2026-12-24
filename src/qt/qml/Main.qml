@@ -5,7 +5,7 @@ import QtQuick.Controls.Material
 ApplicationWindow {
     id: root
 
-    title: "JamesDSP"
+    title: "BesselDSP"
     minimumWidth: 320
     minimumHeight: 400
     color: theme.background

@@ -1,7 +1,7 @@
 // The editor of scripts, with what they print under the code: `editor:FILE`.
 import QtQuick
 import QtQuick.Controls.Material
-import JamesDSP.Liveprog
+import BesselDSP.Liveprog
 import ".."
 
 AppPage {

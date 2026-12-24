@@ -1,4 +1,4 @@
-project('jamesdsp-mobile', ['c', 'cpp'],
+project('bessel-dsp', ['c', 'cpp'],
   version: run_command('cat', files('VERSION'), check: true).stdout().strip(),
   license: 'GPL-3.0-only',
   meson_version: '>= 1.0.0',
@@ -11,8 +11,8 @@ project('jamesdsp-mobile', ['c', 'cpp'],
   ],
 )
 
-app_id = 'io.github.the_cave_dweller.JamesDSP'
-app_name = 'jamesdsp-mobile'
+app_id = 'io.github.the_cave_dweller.BesselDSP'
+app_name = 'bessel-dsp'
 pkgdatadir = get_option('prefix') / get_option('datadir') / app_name
 
 subdir('engine')

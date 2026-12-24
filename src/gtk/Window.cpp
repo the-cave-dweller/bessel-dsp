@@ -270,11 +270,11 @@ AdwNavigationPage* mainPage()
 
     GtkWidget* view = adw_toolbar_view_new();
     GtkWidget* bar = headerBar();
-    adw_header_bar_set_title_widget(ADW_HEADER_BAR(bar), adw_window_title_new("JamesDSP", nullptr));
+    adw_header_bar_set_title_widget(ADW_HEADER_BAR(bar), adw_window_title_new("BesselDSP", nullptr));
     adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), bar);
     adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), scroll);
     adw_toolbar_view_add_bottom_bar(ADW_TOOLBAR_VIEW(view), bottomBar());
-    AdwNavigationPage* page = adw_navigation_page_new(view, "JamesDSP");
+    AdwNavigationPage* page = adw_navigation_page_new(view, "BesselDSP");
     adw_navigation_page_set_tag(page, "main");
 
     // What the engine could not do is said once, not on every new stream.
@@ -436,7 +436,7 @@ void showWindow(AdwApplication* application)
     }
     applyTheme();
     theWindow = GTK_WINDOW(adw_application_window_new(GTK_APPLICATION(application)));
-    gtk_window_set_title(theWindow, "JamesDSP");
+    gtk_window_set_title(theWindow, "BesselDSP");
     gtk_window_set_icon_name(theWindow, APP_ID);
     gtk_window_set_default_size(theWindow, (int)prefs().num("window_width"), (int)prefs().num("window_height"));
     gtk_widget_set_size_request(GTK_WIDGET(theWindow), 320, 400);
@@ -466,7 +466,7 @@ void showWindow(AdwApplication* application)
     build();
     gtk_window_present(theWindow);
     // For screenshots and tests: opens a screen right away.
-    if (const char* open = g_getenv("JAMESDSP_OPEN")) {
+    if (const char* open = g_getenv("BESSEL_OPEN")) {
         const std::string screen = open;
         later([screen] {
             if (!theWindow)

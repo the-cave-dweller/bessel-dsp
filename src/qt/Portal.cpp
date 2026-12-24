@@ -75,7 +75,7 @@ void files(const Files& what, std::function<void(const QStringList&)> done, std:
         missing();
         return;
     }
-    const QByteArray token = "jamesdsp" + QByteArray::number(QRandomGenerator::global()->generate());
+    const QByteArray token = "besseldsp" + QByteArray::number(QRandomGenerator::global()->generate());
     QByteArray sender = g_dbus_connection_get_unique_name(bus);
     sender = sender.mid(1).replace('.', '_');
 

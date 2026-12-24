@@ -74,7 +74,7 @@ Expected names: `library`, `equalizers`, `liveprog`, `autoeq`, `settings`. An it
 | `library:DDC` | `pages/Library.qml`, with `argument: "DDC"` |
 | `settings:audio` | `pages/SettingsAudio.qml` if it exists, else `pages/Settings.qml` with `argument: "audio"` |
 
-Without a file, `Placeholder.qml` opens and shows what it was asked. `JAMESDSP_OPEN` takes these same names.
+Without a file, `Placeholder.qml` opens and shows what it was asked. `BESSEL_OPEN` takes these same names.
 
 Adding one: write `qml/pages/Apps.qml` and list it in a `.qrc`. Give your area its own (`settings.qrc`, with
 `<file>qml/pages/Apps.qml</file>`) and add it to `qt_resources` in `meson.build`, so that nobody shares `main.qrc`.
@@ -129,8 +129,8 @@ Except in `ask`, the function is not called when the dialog is dismissed. They p
 `std::function` (`Ui.h`), and `saveFile` takes the bytes and writes them. Files are asked for through
 xdg-desktop-portal (`Portal.cpp`); without one, the dialog of Qt opens, which is too wide for a phone.
 
-`JAMESDSP_OPEN=gallery` has a button for each kind, and `gallery:prompt` opens that one.
-`JAMESDSP_OPEN=every-file` puts every QML file through the compiler and prints what this Qt refuses, also in the
+`BESSEL_OPEN=gallery` has a button for each kind, and `gallery:prompt` opens that one.
+`BESSEL_OPEN=every-file` puts every QML file through the compiler and prints what this Qt refuses, also in the
 files that only a dialog or a menu loads; `tests/ui_smoke.sh qt` runs it.
 
 ## Components
@@ -186,8 +186,8 @@ Each area has its own bridge, its own pages and its own `.qrc`.
 | Settings (`settings.qrc`, `SettingsBridge`, `Apps`, `AppIcons`) | `settings` and `settings:audio`, `appearance`, `profiles`, `backup`, `misc`, `troubleshooting`, `about` | one `pages/Settings….qml` each, on the bridge `settings` |
 | | `apps` | `pages/Apps.qml`, on the bridge `apps`. The search shows from eight applications on |
 | | `profiles` | `pages/Profiles.qml`: copy, delete and the outputs with settings of their own. The device card and the settings ask the same in a dialog, `settings.profileMenu()` |
-| Library and Liveprog (`library.qrc`, `Library`, `Liveprog`) | `library:FOLDER` (`Presets`, `DDC`, `Convolver`, `Liveprog`) with `{current, none, title}`; answers `"Folder/name"`, or `""` for none | `pages/Library.qml`. `library` asks and does: `rename`, `duplicate`, `remove`, `saveCopy`, `importFiles`, `newPreset`, `loadPreset`… The list is a `FileList` (`import JamesDSP.Library`) |
-| | `params` | `pages/Params.qml`, over the model `ScriptParams` (`import JamesDSP.Liveprog`) |
+| Library and Liveprog (`library.qrc`, `Library`, `Liveprog`) | `library:FOLDER` (`Presets`, `DDC`, `Convolver`, `Liveprog`) with `{current, none, title}`; answers `"Folder/name"`, or `""` for none | `pages/Library.qml`. `library` asks and does: `rename`, `duplicate`, `remove`, `saveCopy`, `importFiles`, `newPreset`, `loadPreset`… The list is a `FileList` (`import BesselDSP.Library`) |
+| | `params` | `pages/Params.qml`, over the model `ScriptParams` (`import BesselDSP.Liveprog`) |
 | | `editor:FILE` | `pages/Editor.qml`, with `ScriptEditor` (file, colours, find, output) and `LineNumbers` |
 | Equalizers and AutoEQ (`equalizers.qrc`, `Equalizers`, `CurveView`, `AutoEqBridge`, `Catalogue`, `ResponseView`, `Download`) | `bands:compander_response`, `bands:eq_bands` | `pages/BandEditor.qml`, a sheet: a knob in each band, the value typed or a step at a time, presets. `EqualizerPreview` opens it with `nav.sheet("band:editor", { key })`; `Bands.qml` is only the way in by name |
 | | `parametric`, `graphic` | `CurveEditor.qml` with what each one has of its own. An item is written to the setting when it is finished, not while it is typed |

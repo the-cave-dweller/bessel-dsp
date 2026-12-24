@@ -1,6 +1,6 @@
 // For who works on the interface: every kind of dialog, a page that answers
 // and the changes of language and theme. Reachable only with
-// JAMESDSP_OPEN=gallery or gallery:confirm, gallery:prompt…
+// BESSEL_OPEN=gallery or gallery:confirm, gallery:prompt…
 import QtQuick
 import QtQuick.Controls.Material
 import ".."

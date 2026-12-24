@@ -25,7 +25,7 @@ void startup(GApplication* application, gpointer)
 {
     theCore = new Core;
     if (!theCore->start())
-        g_printerr("jamesdsp-mobile: the folders of the user cannot be written\n");
+        g_printerr("bessel-dsp: the folders of the user cannot be written\n");
     i18n::load(theCore->app.get("language"));
     // It keeps processing without a window, until it is told to quit.
     g_application_hold(application);
@@ -92,7 +92,7 @@ int commandLine(GApplication* application, GApplicationCommandLine* line, gpoint
 int localOptions(GApplication*, GVariantDict* options, gpointer)
 {
     if (g_variant_dict_contains(options, "version")) {
-        g_print("jamesdsp-mobile %s\n", APP_VERSION);
+        g_print("bessel-dsp %s\n", APP_VERSION);
         return 0;
     }
     if (g_variant_dict_contains(options, "benchmark"))

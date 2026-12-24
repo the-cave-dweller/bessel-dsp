@@ -55,15 +55,15 @@ jobs:
           cp tools/install.sh out/
           ls -l out
           for ui in gtk qt; do
-            dpkg-deb --info out/jamesdsp-mobile-${ui}_*.deb
-            dpkg-deb --contents out/jamesdsp-mobile-${ui}_*.deb | grep -v /assets/ | head -30
+            dpkg-deb --info out/bessel-dsp-${ui}_*.deb
+            dpkg-deb --contents out/bessel-dsp-${ui}_*.deb | grep -v /assets/ | head -30
           done
 
       - name: Install the GTK package
-        run: apt-get install -y --no-install-recommends ./out/jamesdsp-mobile-gtk_*_${{ matrix.arch }}.deb
+        run: apt-get install -y --no-install-recommends ./out/bessel-dsp-gtk_*_${{ matrix.arch }}.deb
 
       - name: Processor time of the effects
-        run: jamesdsp-mobile --benchmark
+        run: bessel-dsp --benchmark
 
       # The audio service against a real PulseAudio daemon, which does not run as root.
       - name: Audio service on PulseAudio
@@ -78,9 +78,9 @@ jobs:
       # It takes the place of the other: both provide the same program.
       - name: Install the Qt package
         run: |
-          apt-get install -y --no-install-recommends ./out/jamesdsp-mobile-qt_*_${{ matrix.arch }}.deb
-          dpkg -s jamesdsp-mobile-gtk 2>/dev/null | grep -q "Status: install ok installed" && { echo "the GTK package is still installed"; exit 1; }
-          jamesdsp-mobile --version
+          apt-get install -y --no-install-recommends ./out/bessel-dsp-qt_*_${{ matrix.arch }}.deb
+          dpkg -s bessel-dsp-gtk 2>/dev/null | grep -q "Status: install ok installed" && { echo "the GTK package is still installed"; exit 1; }
+          bessel-dsp --version
           # The search of headphones downloads over HTTPS.
           ls /usr/lib/*/qt6/plugins/tls/
 
@@ -89,7 +89,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: jamesdsp-mobile-${{ matrix.arch }}
+          name: bessel-dsp-${{ matrix.arch }}
           path: |
             out/*.deb
             out/install.sh

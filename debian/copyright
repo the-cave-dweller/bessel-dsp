@@ -1,13 +1,13 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: jamesdsp-linux-mobile
-Source: https://github.com/the-cave-dweller/jamesdsp-linux-mobile
+Upstream-Name: BesselDSP
+Source: https://github.com/the-cave-dweller/bessel-dsp
 Comment:
  Fork of JDSP4Linux (https://github.com/Audio4Linux/JDSP4Linux). The DSP
  library in libjamesdsp/ is JamesDSPManager, taken as a subtree.
 
 Files: *
 Copyright: 2021-2024 Tim Schneeberger (ThePBone) and the JDSP4Linux contributors
-           2026 the jamesdsp-linux-mobile contributors
+           2026 the BesselDSP contributors
 License: GPL-3
 
 Files: libjamesdsp/*

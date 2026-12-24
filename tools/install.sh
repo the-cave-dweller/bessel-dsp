@@ -34,13 +34,13 @@ esac
 
 package=
 for dir in "$here" "$here/.." "$PWD"; do
-    for file in "$dir"/jamesdsp-mobile-"$ui"_*_"$arch".deb; do
+    for file in "$dir"/bessel-dsp-"$ui"_*_"$arch".deb; do
         [ -f "$file" ] && package=$file
     done
     [ -n "$package" ] && break
 done
 if [ -z "$package" ]; then
-    echo "jamesdsp-mobile-${ui}_*_${arch}.deb is not next to this script" >&2
+    echo "bessel-dsp-${ui}_*_${arch}.deb is not next to this script" >&2
     exit 1
 fi
 

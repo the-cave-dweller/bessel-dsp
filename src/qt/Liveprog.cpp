@@ -29,9 +29,9 @@ void liveprog::addTypes()
     if (done)
         return;
     done = true;
-    qmlRegisterType<ScriptParams>("JamesDSP.Liveprog", 1, 0, "ScriptParams");
-    qmlRegisterType<ScriptEditor>("JamesDSP.Liveprog", 1, 0, "ScriptEditor");
-    qmlRegisterType<LineNumbers>("JamesDSP.Liveprog", 1, 0, "LineNumbers");
+    qmlRegisterType<ScriptParams>("BesselDSP.Liveprog", 1, 0, "ScriptParams");
+    qmlRegisterType<ScriptEditor>("BesselDSP.Liveprog", 1, 0, "ScriptEditor");
+    qmlRegisterType<LineNumbers>("BesselDSP.Liveprog", 1, 0, "LineNumbers");
 }
 
 // ------------------------------------------------------------- parameters

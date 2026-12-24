@@ -2,7 +2,7 @@
 // with a correction that the DDC effect plays.
 import QtQuick
 import QtQuick.Controls.Material
-import JamesDSP
+import BesselDSP
 import ".."
 
 AppPage {

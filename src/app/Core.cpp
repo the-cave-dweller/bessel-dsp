@@ -499,7 +499,7 @@ void Core::setAutostart(bool on)
         return;
     }
     fs::create_directories(fs::path(file).parent_path(), ec);
-    const std::string text = "[Desktop Entry]\nType=Application\nName=JamesDSP\nIcon=" APP_ID "\nExec=jamesdsp-mobile --hidden\n"
+    const std::string text = "[Desktop Entry]\nType=Application\nName=BesselDSP\nIcon=" APP_ID "\nExec=bessel-dsp --hidden\n"
                              "X-GNOME-Autostart-enabled=true\nNoDisplay=true\n";
     g_file_set_contents(file.c_str(), text.data(), (gssize)text.size(), nullptr);
 }
@@ -510,7 +510,7 @@ std::string Core::report()
     const audio::Meter m = service_.meter();
     std::string out;
     auto line = [&out](const std::string& name, const std::string& value) { out += name + ": " + value + "\n"; };
-    line("JamesDSP", APP_VERSION);
+    line("BesselDSP", APP_VERSION);
     line("Sound server", s.server.empty() ? "?" : s.server);
     line("State", std::string(stateName(s.state)) + (s.detail.empty() ? "" : " (" + s.detail + ")"));
     line("Output", s.output.name.empty() ? "none" : s.output.description + " [" + s.output.id() + "], " + s.output.kind);

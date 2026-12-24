@@ -1,4 +1,4 @@
-jamesdsp-mobile (0.1.0) unstable; urgency=medium
+bessel-dsp (0.1.0) unstable; urgency=medium
 
   * First version for Linux phones: PulseAudio service without GStreamer
     or Qt, touch interface with libadwaita.

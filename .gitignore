@@ -2,7 +2,7 @@
 /obj-*/
 /out/
 /debian/.debhelper/
-/debian/jamesdsp-mobile-*/
+/debian/bessel-dsp-*/
 /debian/tmp/
 /debian/files
 /debian/*.substvars

@@ -143,7 +143,7 @@ void Service::start(const Options& options)
     opt_ = options;
     stopping_ = false;
     loop_ = pa_threaded_mainloop_new();
-    pa_threaded_mainloop_set_name(loop_, "jamesdsp-audio");
+    pa_threaded_mainloop_set_name(loop_, "bessel-audio");
     pa_threaded_mainloop_start(loop_);
     Lock lock(*this);
     pa_mainloop_api* api = pa_threaded_mainloop_get_api(loop_);
@@ -326,10 +326,10 @@ void Service::firstTurn(pa_mainloop_api* api, pa_defer_event* event, void*)
 void Service::connect()
 {
     pa_proplist* props = pa_proplist_new();
-    pa_proplist_sets(props, PA_PROP_APPLICATION_NAME, "JamesDSP");
-    pa_proplist_sets(props, PA_PROP_APPLICATION_ID, "io.github.the_cave_dweller.JamesDSP");
-    pa_proplist_sets(props, PA_PROP_APPLICATION_ICON_NAME, "io.github.the_cave_dweller.JamesDSP");
-    context_ = pa_context_new_with_proplist(pa_threaded_mainloop_get_api(loop_), "JamesDSP", props);
+    pa_proplist_sets(props, PA_PROP_APPLICATION_NAME, "BesselDSP");
+    pa_proplist_sets(props, PA_PROP_APPLICATION_ID, "io.github.the_cave_dweller.BesselDSP");
+    pa_proplist_sets(props, PA_PROP_APPLICATION_ICON_NAME, "io.github.the_cave_dweller.BesselDSP");
+    context_ = pa_context_new_with_proplist(pa_threaded_mainloop_get_api(loop_), "BesselDSP", props);
     pa_proplist_free(props);
     pa_context_set_state_callback(context_, contextState, this);
     setState(State::Connecting);
@@ -517,7 +517,7 @@ void Service::inputInfo(pa_context*, const pa_sink_input_info* i, int eol, void*
     in.channels = i->sample_spec.channels;
     if (const char* format = pa_sample_format_to_string(i->sample_spec.format))
         in.format = format;
-    in.ours = !prop(i->proplist, "jamesdsp.stream").empty()
+    in.ours = !prop(i->proplist, "bessel.stream").empty()
            || (s->playback_ && s->playbackReady_ && pa_stream_get_index(s->playback_) == i->index);
 }
 
@@ -606,7 +606,7 @@ void Service::evaluate()
     }
     if (module_ == PA_INVALID_INDEX) {
         if (foreign_)
-            setState(State::Failed, "sink"); // another JamesDSP owns that name
+            setState(State::Failed, "sink"); // another copy of the program owns that name
         else if (!checking_)
             checkModule(own->module);
         return;
@@ -660,7 +660,7 @@ void Service::loadSink(unsigned rate, bool norewinds)
 {
     if (rate < 44100 || rate > 192000)
         rate = 48000; // a telephony output: process at a rate fit for music
-    std::string args = "sink_name=" + opt_.sinkName + " sink_properties=device.description=JamesDSP rate=" + std::to_string(rate)
+    std::string args = "sink_name=" + opt_.sinkName + " sink_properties=device.description=BesselDSP rate=" + std::to_string(rate)
                      + " channels=2 channel_map=front-left,front-right format=float32le";
     // Rewinds reach the monitor as repeated sound. Older servers and
     // PipeWire do not know the option, so it is tried without it too.
@@ -782,13 +782,13 @@ void Service::createStreams(const Sink& own, const Sink& out)
     pa_buffer_attr attr;
 
     pa_proplist* props = pa_proplist_new();
-    pa_proplist_sets(props, "jamesdsp.stream", "input");
-    record_ = pa_stream_new_with_proplist(context_, "JamesDSP input", &spec, &map, props);
+    pa_proplist_sets(props, "bessel.stream", "input");
+    record_ = pa_stream_new_with_proplist(context_, "BesselDSP input", &spec, &map, props);
     pa_proplist_free(props);
     props = pa_proplist_new();
-    pa_proplist_sets(props, "jamesdsp.stream", "output");
+    pa_proplist_sets(props, "bessel.stream", "output");
     pa_proplist_sets(props, PA_PROP_MEDIA_ROLE, "music");
-    playback_ = pa_stream_new_with_proplist(context_, "JamesDSP", &spec, &map, props);
+    playback_ = pa_stream_new_with_proplist(context_, "BesselDSP", &spec, &map, props);
     pa_proplist_free(props);
     if (!record_ || !playback_) {
         destroyStreams();

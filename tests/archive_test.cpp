@@ -260,7 +260,7 @@ static void testBackup(const std::string& tmp)
           "backup: names cannot leave the library");
 
     const std::string name = archive::backupName();
-    check(name.size() == std::string("jamesdsp_backup_YYYY-MM-DD_HH-MM.tar.gz").size() && name.compare(0, 16, "jamesdsp_backup_") == 0, "backup: name " + name);
+    check(name.size() == std::string("besseldsp_backup_YYYY-MM-DD_HH-MM.tar.gz").size() && name.compare(0, 17, "besseldsp_backup_") == 0, "backup: name " + name);
     check(archive::safeName(" a/b:c?. . ") == "a_b_c_" && archive::safeName("..").empty(), "safeName");
 }
 

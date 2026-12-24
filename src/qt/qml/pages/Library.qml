@@ -2,7 +2,7 @@
 // It answers "DDC/name.vdc", or "" for none.
 import QtQuick
 import QtQuick.Controls.Material
-import JamesDSP.Library
+import BesselDSP.Library
 import ".."
 
 AppPage {
