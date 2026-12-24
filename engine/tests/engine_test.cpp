@@ -200,6 +200,18 @@ static void testEffects()
         check(g > -40, ("crossfeed mode " + std::to_string(mode) + ", leak").c_str(), g, "> -40 dB");
     }
     {
+        // The cut and feed set by hand, as JamesDSP for Linux keeps them. The feed is how far
+        // below the other channel the leak is: 12 dB leaks less than 3 dB.
+        double leak[2];
+        for (int i = 0; i < 2; i++) {
+            Settings s = settings({{"bs2b_crossfeed_enable", "true"}, {"bs2b_crossfeed_mode", "5"}});
+            s.set("crossfeed_custom", i ? "700;120" : "700;30");
+            auto r = run(s, tone(300, 2, 0.1, 48000, 0));
+            leak[i] = finite(r.out) ? gainAt(r.out, 300, 0.1, 48000, 1) : NAN;
+        }
+        check(leak[1] > -40 && leak[0] - leak[1] > 3, "crossfeed set by hand, feed 3 dB against 12 dB", leak[0] - leak[1], "> 3 dB");
+    }
+    {
         auto r = run(settings({{"stereowide_enable", "true"}, {"stereowide_mode", "75"}}), tone(1000, 2, 0.1, 48000, -1));
         g = gainAt(r.out, 1000, 0.1);
         check(finite(r.out) && g > 0.5, "stereo wide, side signal", g, "> 0.5 dB");
@@ -215,6 +227,30 @@ static void testEffects()
             energy += r.out[i] * r.out[i];
         check(finite(r.out) && energy > 1e-9, ("reverb preset " + std::to_string(preset) + ", tail").c_str(),
               10 * std::log10(energy + 1e-30), "a tail");
+    }
+    {
+        // Every value of the reverb by hand. The ones of a room type sound as that room type
+        // (the reverb has noise of its own: two runs differ by half a dB), and a longer decay
+        // leaves more of a tail.
+        const auto tail = [](const Settings& s) {
+            std::vector<float> in = tone(500, 1, 0.1);
+            std::fill(in.begin() + in.size() / 2, in.end(), 0.0f);
+            auto r = run(s, in);
+            double energy = 0;
+            for (size_t i = r.out.size() / 2 + 9600; i < r.out.size() / 2 + 9600 * 2; i++)
+                energy += r.out[i] * r.out[i];
+            return finite(r.out) ? 10 * std::log10(energy + 1e-30) : NAN;
+        };
+        Settings room = settings({{"reverb_enable", "true"}, {"reverb_preset", "1"}});
+        Settings same = settings({{"reverb_enable", "true"}, {"reverb_preset", "17"},
+                                  {"reverb_custom", "1;0.3;-9;-7;1;0.7;1;-8;0.3;0.25;0.7;18000;600;9000;17000;2.1;10"}});
+        Settings longer = settings({{"reverb_enable", "true"},
+                                    {"reverb_custom", "1;0.3;-9;-7;1;0.7;1;-8;0.3;0.25;0.7;18000;600;9000;17000;8;10"}});
+        const double a = tail(room), b = tail(same), c = tail(longer);
+        check(near(a, b, 2), "reverb set by hand equals its room type", b - a, "0 dB");
+        check(c - a > 3, "reverb set by hand, decay 8 s against 2.1 s", c - a, "> 3 dB");
+        Settings broken = settings({{"reverb_enable", "true"}, {"reverb_preset", "1"}, {"reverb_custom", "1;2;3"}});
+        check(near(tail(broken), a, 2), "reverb with an incomplete list uses the room type", tail(broken) - a, "0 dB");
     }
 
 }

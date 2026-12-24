@@ -1,5 +1,6 @@
 #include "Engine.h"
 #include "ParametricEq.h"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -349,10 +350,23 @@ void Engine::applyAll(const Settings& s, bool force)
         }
     }
 
-    if (changed("reverb", join(s, {"reverb_enable", "reverb_preset"}), force)) {
+    if (changed("reverb", join(s, {"reverb_enable", "reverb_preset", "reverb_custom"}), force)) {
         ControlLock a(*this);
         if (s.flag("reverb_enable", false)) {
-            Reverb_SetParam(dsp_, s.integer("reverb_preset", 15));
+            // JamesDSP for Linux has no room types: it keeps each value of the
+            // reverb. Settings brought from it carry them here, in the order
+            // the library takes them and within the limits of its sliders.
+            const std::vector<double> c = parseNumberList(s.text("reverb_custom"));
+            const bool whole = c.size() == 17 && std::all_of(c.begin(), c.end(), [](double v) { return std::isfinite(v); });
+            if (whole) {
+                const auto in = [&c](int i, double low, double high) { return (float)std::clamp(c[i], low, high); };
+                sf_advancereverb(&dsp_->reverb, (int)dsp_->fs, (int)in(0, 1, 4), in(1, 0, 1), in(2, -70, 10), in(3, -70, 10),
+                                 in(4, 0.5, 2.5), in(5, -1, 1), in(6, 0, 1), in(7, -70, 10), in(8, 0.1, 0.6), in(9, 0, 0.5),
+                                 in(10, 0, 10), in(11, 200, 18000), in(12, 50, 1050), in(13, 200, 18000), in(14, 200, 18000),
+                                 in(15, 0.1, 30), in(16, -500, 500) / 1000.0f);
+            } else {
+                Reverb_SetParam(dsp_, s.integer("reverb_preset", 15));
+            }
             ReverbEnable(dsp_);
         } else {
             ReverbDisable(dsp_);
@@ -367,11 +381,19 @@ void Engine::applyAll(const Settings& s, bool force)
             StereoEnhancementEnable(dsp_);
     }
 
-    if (changed("crossfeed", join(s, {"bs2b_crossfeed_enable", "bs2b_crossfeed_mode"}), force)) {
+    if (changed("crossfeed", join(s, {"bs2b_crossfeed_enable", "bs2b_crossfeed_mode", "crossfeed_custom"}), force)) {
         ControlLock a(*this);
         if (s.flag("bs2b_crossfeed_enable", false)) {
-            CrossfeedChangeMode(dsp_, s.integer("bs2b_crossfeed_mode", 5));
+            // The cut in Hz and the feed in tenths of a dB that JamesDSP for
+            // Linux lets one set by hand, in place of a mode.
+            const std::vector<double> c = parseNumberList(s.text("crossfeed_custom"));
+            const bool custom = c.size() == 2 && std::isfinite(c[0]) && std::isfinite(c[1]);
+            CrossfeedChangeMode(dsp_, custom ? 1 : s.integer("bs2b_crossfeed_mode", 5));
             CrossfeedEnable(dsp_, 1);
+            if (custom) {
+                const unsigned cut = (unsigned)std::clamp(c[0], 300.0, 2000.0), feed = (unsigned)std::clamp(c[1], 10.0, 150.0);
+                BS2BInit(&dsp_->advXF.bs2b[1], (unsigned)dsp_->fs, (int)(cut | (feed << 16)));
+            }
         } else {
             CrossfeedDisable(dsp_);
         }
