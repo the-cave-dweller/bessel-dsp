@@ -7,9 +7,9 @@ distro=alpine
 step "Tools"
 cat /etc/alpine-release
 apk upgrade --no-cache
-apk add --no-cache alpine-sdk xvfb-run dbus font-dejavu adwaita-icon-theme
+apk add --no-cache binutils xvfb-run dbus font-dejavu adwaita-icon-theme
 # shellcheck disable=SC2046
-apk add --no-cache $(startdir=$src/packaging/alpine && . "$startdir/APKBUILD" && echo $makedepends)
+apk add --no-cache --virtual .build alpine-sdk $(startdir=$src/packaging/alpine && . "$startdir/APKBUILD" && echo $makedepends)
 
 adduser -D "$user"
 addgroup "$user" abuild
@@ -33,9 +33,16 @@ for file in "$out"/*.apk; do
     tar -tzf "$file" 2>/dev/null | grep -v -e /assets/ -e '^\.'
 done
 
+step "Stack of the threads, as asked in the APKBUILD"
+readelf -lW "$tree/packaging/alpine/src/build-gtk/src/gtk/jamesdsp-mobile" | grep 'GNU_STACK.* 0x200000 '
+
+step "Remove what the build needed"
+apk del --no-cache .build
+no_toolkits
+
 step "Install the GTK package"
 apk add --no-cache --allow-untrusted "$out"/jamesdsp-mobile-gtk-*.apk
-apk list --installed 2>/dev/null | grep -E '^(gtk4.0|libadwaita|libsoup3|pulseaudio|pipewire-pulse|glycin-svg|librsvg|musl|gcc)-[0-9]'
+apk list --installed 2>/dev/null | grep -E '^(gtk4.0|libadwaita|libsoup3|pulseaudio|pipewire-pulse|glycin-svg|librsvg|musl)-[0-9]'
 try "Program (GTK)" check_program
 try "Screens of the GTK interface" as_user "sh tests/ui_smoke.sh gtk"
 
@@ -43,20 +50,16 @@ apk add --no-cache pulseaudio pulseaudio-utils
 try "Audio service on PulseAudio" as_user "sh tests/pulse_bench.sh packaging/alpine/src/build-gtk"
 
 step "Install the Qt package"
-# apk never removes what was asked for by name: it refuses the second package,
-# and the first has to be named for removal.
+# apk does not remove what was installed by name to make room for another.
 if apk add --no-cache --allow-untrusted "$out"/jamesdsp-mobile-qt-*.apk; then
     echo "FAIL both packages were accepted"; exit 1
 fi
-apk add --no-cache --allow-untrusted "$out"/jamesdsp-mobile-qt-*.apk '!jamesdsp-mobile-gtk'
+apk del --no-cache jamesdsp-mobile-gtk
+apk add --no-cache --allow-untrusted "$out"/jamesdsp-mobile-qt-*.apk
 if apk info -e jamesdsp-mobile-gtk; then echo "FAIL the GTK package is still installed"; exit 1; fi
 apk list --installed 2>/dev/null | grep -E '^qt6-'
 ls /usr/lib/qt6/plugins/platforms /usr/lib/qt6/plugins/tls /usr/lib/qt6/plugins/imageformats
 jamesdsp-mobile --version
 try "Screens of the Qt interface" as_user "sh tests/ui_smoke.sh qt"
-
-# musl gives threads the stack the program was linked with, 128 KiB if none.
-step "Largest stack frames"
-as_user "CFLAGS='-O2 -fstack-usage' CXXFLAGS='-O2 -fstack-usage' meson setup /var/tmp/su . --buildtype=plain -Dui=gtk >/dev/null && meson compile -C /var/tmp/su >/dev/null && find /var/tmp/su -name '*.su' -exec cat {} + | sort -t '	' -k2,2nr | head -40"
 
 finish

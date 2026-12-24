@@ -7,9 +7,9 @@ distro=arch
 step "Tools"
 # The image leaves the languages out; the test of the decimal comma needs one.
 sed -i '/^NoExtract/d' /etc/pacman.conf
-# shellcheck disable=SC2046
-pacman -Syu --noconfirm --needed xorg-server-xvfb xorg-xauth ttf-dejavu \
-    $(cd "$src/packaging/arch" && bash -c '. ./PKGBUILD && echo "${makedepends[@]}"') > /dev/null
+needed=$(cd "$src/packaging/arch" && bash -c '. ./PKGBUILD && echo "${makedepends[@]}"')
+# shellcheck disable=SC2086
+pacman -Syu --noconfirm --needed xorg-server-xvfb xorg-xauth ttf-dejavu $needed > /dev/null
 pacman -S --noconfirm glibc > /dev/null
 localedef -i de_DE -f UTF-8 de_DE.UTF-8
 
@@ -28,6 +28,15 @@ for file in "$out"/*.pkg.tar.zst; do
     LC_ALL=C pacman -Qip "$file" | grep -E '^(Name|Version|Arch|Provides|Depends|Optional|Conflicts|Replaces|Installed)'
     pacman -Qlpq "$file" | grep -v /assets/
 done
+
+step "Remove what the build needed"
+# shellcheck disable=SC2086
+pacman -D --asdeps $needed > /dev/null
+while orphans=$(pacman -Qdtq); do
+    # shellcheck disable=SC2086
+    pacman -Rns --noconfirm $orphans > /dev/null
+done
+no_toolkits
 
 # "yes": pacman asks before it replaces a package, and --noconfirm says no.
 install_file() { yes | LC_ALL=C pacman -U "$1"; }

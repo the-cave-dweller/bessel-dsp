@@ -27,6 +27,15 @@ list_packages() {
     (cd "$out" && wc -c ./*)
 }
 
+# With the toolkits of the build still there, a dependency missing in the
+# packages would go unnoticed.
+no_toolkits() {
+    if ls /usr/lib*/libgtk-4.so* /usr/lib*/libQt6Core.so* 2>/dev/null; then
+        echo "FAIL GTK or Qt is still installed"; exit 1
+    fi
+    echo "neither GTK nor Qt is installed"
+}
+
 check_program() {
     jamesdsp-mobile --version
     jamesdsp-mobile --benchmark

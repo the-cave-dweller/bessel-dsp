@@ -9,8 +9,7 @@ license="GPL-3.0-only"
 # "pulseaudio" is also provided by pipewire-pulse: either satisfies it, and
 # PulseAudio is what gets installed when there is neither.
 # The SVG loader arrives with gdk-pixbuf, the TLS of libsoup with libsoup3.
-# Nothing here is optional in the way of Recommends: file dialogs of the
-# system need xdg-desktop-portal, which Phosh and Plasma Mobile already have.
+# apk has nothing like Recommends: the README tells of xdg-desktop-portal.
 depends="hicolor-icon-theme pulseaudio !jamesdsp-mobile-qt"
 makedepends="
 	glib-dev
@@ -33,6 +32,10 @@ subpackages="jamesdsp-mobile-qt:_qt"
 # No source: the repository is private, so the checkout is what is built.
 source=""
 builddir="$startdir/../.."
+# musl gives threads 128 KiB of stack unless the program asks for more, and
+# the threads that load the effects call functions with frames of up to 70 KiB
+# (drflac_open_with_metadata_private, for an impulse response in FLAC).
+export LDFLAGS="${LDFLAGS:-} -Wl,-z,stack-size=0x200000"
 
 _configure() {
 	local ui="$1"; shift

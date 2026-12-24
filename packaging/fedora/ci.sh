@@ -36,6 +36,11 @@ for file in "$out"/*.rpm; do
     rpm -qlp "$file" | grep -v /assets/
 done
 
+step "Remove what the build needed"
+# The libraries go with them: they were installed as dependencies.
+dnf -y -q remove '*-devel' > /dev/null
+no_toolkits
+
 step "Install the GTK package"
 dnf -y install "$out"/jamesdsp-mobile-gtk-*.rpm
 rpm -qa | grep -E '^(gtk4|libadwaita|libsoup3|pulseaudio|pipewire-pulseaudio|glycin|librsvg2|glibc|gcc)-[0-9l]' | sort
