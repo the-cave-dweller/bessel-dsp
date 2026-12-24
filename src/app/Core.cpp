@@ -71,7 +71,7 @@ const char* stateName(audio::State s)
 const Values& appDefaults()
 {
     static const Values defaults = {
-        {"theme", "default"}, {"theme_mode", "system"}, {"pure_black", "false"}, {"show_icons", "true"},
+        {"theme", "bessel"}, {"theme_mode", "system"}, {"pure_black", "false"}, {"show_icons", "true"},
         {"language", "system"}, {"editor_size", "13"},
         {"profiles", "false"},
         {"output_device", ""}, {"latency", "1"}, {"idle_seconds", "5"}, {"keep_volume", "true"},

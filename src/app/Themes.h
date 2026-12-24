@@ -1,5 +1,5 @@
-// Colours of the themes of the mobile app (Material 3 roles), light and dark.
-// Generated from its resources; "default" follows the accent of the system.
+// Colours of the themes (Material 3 roles), light and dark. The ones of the
+// mobile app come from its resources; "default" follows the accent of the system.
 #pragma once
 
 namespace ui {
@@ -14,6 +14,16 @@ struct Theme {
 };
 
 inline constexpr Theme kThemes[] = {
+    // The three of this program: the mark, and the two effects it adds.
+    {"bessel", "x_theme_bessel",
+     {"#00658e", "#ffffff", "#c7e7ff", "#001e2e", "#bff1e3", "#00201a", "#f8fbff", "#0f1e2e", "#f8fbff", "#0f1e2e", "#dce3ea", "#40484e", "#70787f"},
+     {"#4cc9f0", "#003546", "#004d64", "#bee9ff", "#0b4f45", "#8ff5dc", "#0f1e2e", "#dce6f0", "#0f1e2e", "#dce6f0", "#2a3b4d", "#bdc8d3", "#87929d"}},
+    {"magma", "x_theme_magma",
+     {"#a83a00", "#ffffff", "#ffdbcd", "#380d00", "#ffddb5", "#2a1800", "#fffbff", "#231917", "#fffbff", "#231917", "#f5ded6", "#53433e", "#85736d"},
+     {"#ff8f5c", "#5a1b00", "#7f2b00", "#ffdbcd", "#5e4100", "#ffddb5", "#1c1210", "#f0dfda", "#1c1210", "#f0dfda", "#53433e", "#d8c2bb", "#a08c86"}},
+    {"aurora", "x_theme_aurora",
+     {"#006c4c", "#ffffff", "#89f8c7", "#002114", "#e9ddff", "#22005d", "#fbfdf9", "#191c1a", "#fbfdf9", "#191c1a", "#dbe5dd", "#404943", "#707973"},
+     {"#6cdbac", "#003825", "#005138", "#89f8c7", "#4f378b", "#e9ddff", "#10141c", "#dee3ea", "#10141c", "#dee3ea", "#3a4450", "#c0c9d4", "#8a939e"}},
     {"greenapple", "theme_greenapple",
      {"#006d2f", "#ffffff", "#96f8a9", "#002109", "#96f8a9", "#002109", "#fbfdf7", "#1a1c19", "#fbfdf7", "#1a1c19", "#dde5da", "#414941", "#717970"},
      {"#7adb8f", "#003915", "#005322", "#96f8a9", "#005322", "#96f8a9", "#1a1c19", "#e1e3dd", "#1a1c19", "#e1e3dd", "#414941", "#c1c8be", "#8b9389"}},
