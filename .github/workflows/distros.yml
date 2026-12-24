@@ -1,9 +1,7 @@
 name: Distributions
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -31,54 +29,17 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # By hand and not with "container:": the actions do not run inside Alpine
       # on ARM runners, and this way the three distros are alike.
       - name: Build and test in ${{ matrix.image }}
         run: docker run --rm -v "$PWD":/src -w /src ${{ matrix.image }} sh packaging/${{ matrix.distro }}/ci.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bessel-dsp-${{ matrix.distro }}-${{ matrix.arch }}
           path: out/${{ matrix.distro }}/*
           if-no-files-found: error
-
-  # A tag v* adds these packages to the release that the workflow Build makes.
-  release:
-    name: Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: package
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: in
-
-      - name: Names and checksums
-        run: |
-          mkdir out
-          for dir in in/bessel-dsp-*; do
-            arch=${dir##*-}
-            for file in "$dir"/*; do
-              name=${file##*/}
-              # The packages of Alpine do not carry the architecture in their name.
-              case $name in *.apk) name=${name%.apk}-$arch.apk ;; esac
-              cp "$file" "out/$name"
-            done
-          done
-          cd out
-          sha256sum * > SHA256SUMS-distributions
-          cat SHA256SUMS-distributions
-
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # The release is made by the workflow that gets there first.
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes ||
-            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null
-          gh release upload "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --clobber

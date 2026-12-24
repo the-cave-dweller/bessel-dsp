@@ -38,7 +38,9 @@ jobs:
           # A language with a decimal comma, for the test that the DSP library reads its files right in one.
           localedef -i de_DE -f UTF-8 de_DE.UTF-8
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build dependencies
         run: mk-build-deps --install --remove --tool 'apt-get -y --no-install-recommends' debian/control
@@ -49,6 +51,14 @@ jobs:
       # Builds both interfaces and runs the tests of the engine on this architecture.
       - name: Packages
         run: |
+          version=$(cat VERSION)
+          echo "$version" | grep -Ex '[0-9]+[.][0-9]+[.][0-9]+'
+          current=$(dpkg-parsechangelog -S Version)
+          if [ "$version" != "$current" ]; then
+            dpkg --compare-versions "$version" gt "$current"
+            DEBFULLNAME=the-cave-dweller DEBEMAIL=the-cave-dweller@users.noreply.github.com \
+              dch --newversion "$version" --distribution unstable "Build BesselDSP $version."
+          fi
           dpkg-buildpackage -us -uc -b
           mkdir -p out
           mv ../*.deb out/
@@ -103,7 +113,7 @@ jobs:
       - name: Screens of the Qt interface
         run: runuser -u bench -- sh tests/ui_smoke.sh qt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bessel-dsp-${{ matrix.arch }}
           path: |
@@ -111,34 +121,34 @@ jobs:
             out/install.sh
           if-no-files-found: error
 
-  # A tag v* publishes the packages of both architectures as a release.
+  distributions:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/distros.yml
+
   release:
-    name: Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: deb
+    name: Publish new versions
+    needs: [deb, distributions]
+    if: >-
+      github.repository == 'the-cave-dweller/bessel-dsp' &&
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
+    concurrency:
+      group: publish-linux-packages
+      cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: out
-          merge-multiple: true
-
-      - name: Checksums
-        run: |
-          cd out
-          sha256sum *.deb install.sh > SHA256SUMS
-          cat SHA256SUMS
-
-      - name: Publish
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+          pattern: 'bessel-dsp-*'
+          digest-mismatch: error
+      - name: Verify the complete set and publish only an unpublished version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # The release is made by the workflow that gets there first: the one
-          # of the other distributions adds its packages to the same one.
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes ||
-            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null
-          gh release upload "$GITHUB_REF_NAME" out/*.deb out/install.sh out/SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" --clobber
+        run: python3 .github/scripts/release.py artifacts

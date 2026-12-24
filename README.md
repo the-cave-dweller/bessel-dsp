@@ -2,7 +2,7 @@
 
 # BesselDSP
 
-[Español](README.es.md)
+[Español](README.es.md) · **[Download the latest release](https://github.com/the-cave-dweller/bessel-dsp/releases/latest)**
 
 System-wide sound effects for Linux phones and desktops, with a touch interface made with GTK 4 and
 libadwaita, and the same one in Qt 6. It runs on the engine of
@@ -61,26 +61,28 @@ It talks the PulseAudio protocol, so it works the same on PulseAudio and on Pipe
 
 ## Install
 
-GitHub Actions builds the packages on every change, for ARM64 (phones) and x86-64. No version has been
-released yet: open the latest run of the workflow under *Actions* and download the one for your system.
+Open **Assets** on [GitHub Releases](https://github.com/the-cave-dweller/bessel-dsp/releases/latest) and download **one package** for your system,
+architecture and interface. Choose `bessel-dsp-gtk` for Phosh or GNOME (GTK 4 and libadwaita)
+or `bessel-dsp-qt` for Plasma Mobile or Plasma (Qt 6 Quick). Switching interfaces keeps your settings.
 
-| System | Workflow and download | Install |
+Version 0.1.1 offers 14 individual packages. The four additional `dbgsym` files are optional
+debug symbols for Debian. To verify your downloads, save `SHA256SUMS` in the same folder
+and compare each file’s `sha256sum` output with its entry in that list before installing.
+
+| System | Architectures | Install the GTK variant |
 | --- | --- | --- |
-| Debian 13 (trixie) or newer, and systems based on it | *Build*: `bessel-dsp-arm64`, `bessel-dsp-amd64` | `sh install.sh` |
-| Alpine 3.25, postmarketOS | *Distributions*: `bessel-dsp-alpine-aarch64`, `-x86_64` | `apk add --allow-untrusted ./bessel-dsp-gtk-*.apk` |
-| Fedora 45 | *Distributions*: `bessel-dsp-fedora-aarch64`, `-x86_64` | `sudo dnf install ./bessel-dsp-gtk-*.rpm` |
-| Arch Linux | *Distributions*: `bessel-dsp-arch-x86_64` | `sudo pacman -U bessel-dsp-gtk-*.pkg.tar.zst` |
+| Debian 13 (trixie) or newer and derivatives | `arm64`, `amd64` | `sh install.sh gtk` |
+| Alpine 3.25 and compatible postmarketOS releases | `aarch64`, `x86_64` | `apk add --allow-untrusted ./bessel-dsp-gtk-*.apk` |
+| Fedora 45 | `aarch64`, `x86_64` | `sudo dnf install ./bessel-dsp-gtk-*.rpm` |
+| Arch Linux | `x86_64` | `sudo pacman -U ./bessel-dsp-gtk-*.pkg.tar.zst` |
 
-Each download has two packages, which replace each other and keep your settings: `-gtk` (GTK 4 and
-libadwaita, for Phosh and GNOME) and `-qt` (Qt 6 Quick, for Plasma Mobile and Plasma). On Debian,
-`install.sh` picks the one that suits your desktop; to choose it yourself:
+For Qt, replace `gtk` with `qt` in the command. On Debian, also download `install.sh` and save it
+alongside the selected `.deb` file. For example, use `bessel-dsp-gtk_0.1.1_arm64.deb` for Phosh on ARM64.
+You can also install directly with `sudo apt install ./bessel-dsp-gtk_*.deb`.
+See [`packaging/`](packaging) for distribution-specific notes.
 
-```sh
-sudo apt install ./bessel-dsp-gtk_*.deb
-```
-
-That line in a terminal is also the way on a phone whose software centre does not install package
-files. The notes of each distribution are in [`packaging/`](packaging).
+GitHub Actions automatically publishes the version in [`VERSION`](VERSION) once all seven
+native builds on `main` pass their tests, provided that version has not already been published.
 
 To build the Debian packages yourself:
 
