@@ -19,6 +19,8 @@ Popup {
     padding: 0
     margins: 12
     modal: true
+    // The style dims with a light veil in dark mode, which glares on a black page.
+    Overlay.modal: Rectangle { color: "#73000000" }
     focus: true
     Material.foreground: theme.onSurface
 
