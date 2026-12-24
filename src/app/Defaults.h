@@ -33,6 +33,10 @@ inline const Values& dspDefaults()
         {"stereowide_enable", "false"}, {"stereowide_mode", "60"},
         {"bs2b_crossfeed_enable", "false"}, {"bs2b_crossfeed_mode", "5"},
         {"reverb_enable", "false"}, {"reverb_preset", "15"},
+        // Only settings brought from JamesDSP for Linux fill these: each value of its reverb
+        // (as the library takes them, the delay in ms) and the cut and feed of its crossfeed.
+        // While one has something it replaces the room type or the mode.
+        {"reverb_custom", ""}, {"crossfeed_custom", ""},
     };
     return defaults;
 }

@@ -25,14 +25,6 @@ const char* titleOf(const std::string& folder)
     return "action_presets";
 }
 
-std::vector<std::string> extensionsOf(const std::string& folder)
-{
-    for (const auto& lib : archive::libraries())
-        if (folder == lib.folder)
-            return std::vector<std::string>(lib.extensions.begin(), lib.extensions.end());
-    return {};
-}
-
 std::string lower(const std::string& s)
 {
     gchar* l = g_utf8_strdown(s.c_str(), -1);
@@ -213,7 +205,7 @@ void show(const LibraryPtr& lib)
 
 void importFiles(const LibraryPtr& lib)
 {
-    openFiles(t("action_import"), extensionsOf(lib->folder), true, [lib](const std::vector<std::string>& paths) {
+    openFiles(t("action_import"), files::importable(lib->folder), true, [lib](const std::vector<std::string>& paths) {
         int added = 0;
         std::string refused;
         for (const std::string& path : paths) {

@@ -1,5 +1,6 @@
 #include "Core.h"
 #include "Archive.h"
+#include "DesktopConf.h"
 #include "Files.h"
 #include "Json.h"
 #include "Paths.h"
@@ -444,6 +445,20 @@ bool Core::loadPreset(const std::string& name)
         values[key] = dsp.get(key);
     dsp.setAll(values);
     filesChanged("Liveprog"); // a preset carries its script
+    return true;
+}
+
+bool Core::bringDesktop(const std::string& settingsName, int* presets, int* files)
+{
+    const std::string from = desktopconf::folder();
+    if (from.empty())
+        return false;
+    const desktopconf::Brought brought = desktopconf::bringAll(from, library_, settingsName);
+    *presets = brought.presets;
+    *files = brought.files;
+    if (brought.presets || brought.files)
+        for (const auto& lib : archive::libraries())
+            filesChanged(lib.folder);
     return true;
 }
 

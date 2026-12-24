@@ -26,10 +26,8 @@ const char* settingOf(const std::string& folder)
 QStringList extensionsOf(const std::string& folder)
 {
     QStringList out;
-    for (const auto& library : archive::libraries())
-        if (folder == library.folder)
-            for (const char* extension : library.extensions)
-                out << QString::fromUtf8(extension);
+    for (const std::string& extension : files::importable(folder))
+        out << QString::fromStdString(extension);
     return out;
 }
 

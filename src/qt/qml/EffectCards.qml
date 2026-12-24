@@ -189,8 +189,19 @@ Column {
         name: "image_filter_tilt_shift"
         key: "bs2b_crossfeed_enable"
         Rows {
+            // Settings brought from JamesDSP for Linux carry a cut and a feed
+            // that have no control here: this row lets them go.
+            ActionRow {
+                visible: String(dsp.crossfeed_custom).length > 0
+                activatable: false
+                title: T.x_brought_crossfeed
+                subtitle: T.x_brought_crossfeed_text
+                TextButton { text: T.x_brought_drop; onClicked: dsp.crossfeed_custom = "" }
+            }
             ListRow {
                 key: "bs2b_crossfeed_mode"
+                enabled: String(dsp.crossfeed_custom).length === 0
+                why: T.x_brought_crossfeed
                 title: T.crossfeed_preset
                 names: [T.crossfeed_preset_bs2b_weak, T.crossfeed_preset_bs2b_strong, T.crossfeed_preset_out_of_head, T.crossfeed_preset_surround1,
                         T.crossfeed_preset_surround2, T.crossfeed_preset_realistic_surround]
@@ -202,8 +213,18 @@ Column {
         name: "cube_outline"
         key: "reverb_enable"
         Rows {
+            // The same for each value of its reverb.
+            ActionRow {
+                visible: String(dsp.reverb_custom).length > 0
+                activatable: false
+                title: T.x_brought_reverb
+                subtitle: T.x_brought_reverb_text
+                TextButton { text: T.x_brought_drop; onClicked: dsp.reverb_custom = "" }
+            }
             ListRow {
                 key: "reverb_preset"
+                enabled: String(dsp.reverb_custom).length === 0
+                why: T.x_brought_reverb
                 title: T.reverb_room_type
                 names: [T.reverb_preset_default, T.reverb_preset_small_hall1, T.reverb_preset_small_hall2, T.reverb_preset_medium_hall2,
                         T.reverb_preset_large_hall1, T.reverb_preset_small_room1, T.reverb_preset_small_room2, T.reverb_preset_medium_room1,

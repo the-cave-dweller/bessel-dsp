@@ -1,5 +1,6 @@
 #include "SettingsBridge.h"
 #include "Archive.h"
+#include "DesktopConf.h"
 #include "I18n.h"
 #include "Paths.h"
 #include "Themes.h"
@@ -68,6 +69,7 @@ QVariantList SettingsBridge::languages() const
 }
 
 QString SettingsBridge::library() const { return QString::fromStdString(paths::library()); }
+bool SettingsBridge::desktopFound() const { return !desktopconf::folder().empty(); }
 
 QVariantList SettingsBridge::swatches(bool dark) const
 {
@@ -183,6 +185,14 @@ void SettingsBridge::restoreFrom(const QString& path)
                  else
                      ui_->toast(filled("x_restore_done", std::to_string(files)));
              }));
+}
+
+void SettingsBridge::bringDesktop()
+{
+    int presets = 0, files = 0;
+    app::core().bringDesktop(i18n::t("x_desktop_title"), &presets, &files);
+    ui_->toast(presets || files ? QString::fromStdString(i18n::tf("x_desktop_done", {std::to_string(presets), std::to_string(files)}))
+                                : text("x_desktop_nothing"));
 }
 
 void SettingsBridge::repair()

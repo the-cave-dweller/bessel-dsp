@@ -295,6 +295,21 @@ GtkWidget* granularity()
     return sliderRow(dsp(), "compander_granularity", s);
 }
 
+// Settings brought from JamesDSP for Linux carry values that have no control
+// here. While they are there this row says so and lets them go, and the row
+// they replace is off.
+GtkWidget* brought(const char* key, const std::string& title, const std::string& summary, GtkWidget* replaced)
+{
+    GtkWidget* drop = textButton(t("x_brought_drop"), [key] { dsp().set(key, ""); });
+    gtk_widget_set_valign(drop, GTK_ALIGN_CENTER);
+    GtkWidget* r = row({title, summary, nullptr, {}, drop});
+    return dsp().bind(r, {key}, [r, key, replaced, title] {
+        const bool there = !dsp().get(key).empty();
+        gtk_widget_set_visible(r, there);
+        setEnabled(replaced, !there, title);
+    });
+}
+
 GtkWidget* wideness()
 {
     SliderSpec s{t("stereowide_level"), 30, 75, "", 0};
@@ -377,6 +392,18 @@ GtkWidget* cards()
     GtkWidget* geqButton = surfaceButton(geq, t("geq_nodes"), [] { openGraphic(); });
     dsp().bind(geqButton, {"geq_nodes"}, [geq] { showGraphic(geq, eq::parseGraphic(dsp().get("geq_nodes"))); });
 
+    GtkWidget* crossfeedMode = listRow(dsp(), "bs2b_crossfeed_mode", t("crossfeed_preset"), [] {
+        return named({"crossfeed_preset_bs2b_weak", "crossfeed_preset_bs2b_strong", "crossfeed_preset_out_of_head",
+                      "crossfeed_preset_surround1", "crossfeed_preset_surround2", "crossfeed_preset_realistic_surround"});
+    });
+    GtkWidget* roomType = listRow(dsp(), "reverb_preset", t("reverb_room_type"), [] {
+        return named({"reverb_preset_default", "reverb_preset_small_hall1", "reverb_preset_small_hall2", "reverb_preset_medium_hall2",
+                      "reverb_preset_large_hall1", "reverb_preset_small_room1", "reverb_preset_small_room2", "reverb_preset_medium_room1",
+                      "reverb_preset_large_room1", "reverb_preset_plate_high", "reverb_preset_plate_low", "reverb_preset_long_reverb1",
+                      "reverb_preset_long_reverb2"},
+                     {0, 1, 2, 4, 5, 7, 8, 9, 11, 15, 16, 17, 18});
+    });
+
     const std::vector<GtkWidget*> all = {
         card({t("output_control_header"), "volume_up", nullptr,
               {sliderRow(dsp(), "limiter_threshold", {t("output_limiter_threshold"), -60, -0.1, "dB"}),
@@ -415,18 +442,9 @@ GtkWidget* cards()
         card({t("tube_enable"), "led_outline", "tube_enable", {sliderRow(dsp(), "tube_drive", {t("tube_drive"), -3, 12, "dB"})}}),
         card({t("stereowide_enable"), "cone", "stereowide_enable", {wideness()}}),
         card({t("crossfeed_enable"), "image_filter_tilt_shift", "bs2b_crossfeed_enable",
-              {listRow(dsp(), "bs2b_crossfeed_mode", t("crossfeed_preset"), [] {
-                  return named({"crossfeed_preset_bs2b_weak", "crossfeed_preset_bs2b_strong", "crossfeed_preset_out_of_head",
-                                "crossfeed_preset_surround1", "crossfeed_preset_surround2", "crossfeed_preset_realistic_surround"});
-              })}}),
+              {brought("crossfeed_custom", t("x_brought_crossfeed"), t("x_brought_crossfeed_text"), crossfeedMode), crossfeedMode}}),
         card({t("reverb_enable"), "cube_outline", "reverb_enable",
-              {listRow(dsp(), "reverb_preset", t("reverb_room_type"), [] {
-                  return named({"reverb_preset_default", "reverb_preset_small_hall1", "reverb_preset_small_hall2", "reverb_preset_medium_hall2",
-                                "reverb_preset_large_hall1", "reverb_preset_small_room1", "reverb_preset_small_room2", "reverb_preset_medium_room1",
-                                "reverb_preset_large_room1", "reverb_preset_plate_high", "reverb_preset_plate_low", "reverb_preset_long_reverb1",
-                                "reverb_preset_long_reverb2"},
-                               {0, 1, 2, 4, 5, 7, 8, 9, 11, 15, 16, 17, 18});
-              })}}),
+              {brought("reverb_custom", t("x_brought_reverb"), t("x_brought_reverb_text"), roomType), roomType}}),
     };
     GtkWidget* holder = box(GTK_ORIENTATION_VERTICAL, 14, all);
     return prefs().bind(holder, {"show_icons"}, [all] {

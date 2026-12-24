@@ -35,6 +35,7 @@ const std::vector<Group>& groups()
         {"dsp_reverb", {"reverb_enable", "reverb_preset"}},
         // Not in the Android app, which keeps any dsp_*.xml of a preset and never reads this one.
         {"dsp_x_enhance", {"magma_enable", "magma_mode", "magma_freq", "magma_gain", "clarity_enable", "clarity_mode", "clarity_gain"}},
+        {"dsp_x_desktop", {"reverb_custom", "crossfeed_custom"}},
     };
     return all;
 }
@@ -490,9 +491,11 @@ std::string makePreset(const app::Values& values, const std::string& libraryRoot
     return pack(files);
 }
 
-Error applyPreset(const std::string& bytes, const std::string& libraryRoot, app::Values& values)
+namespace {
+
+// The files of a preset and the settings in them.
+Error readPreset(const std::string& bytes, std::vector<Entry>& files, app::Values& read)
 {
-    std::vector<Entry> files;
     if (isGzip(bytes)) { // only backups are compressed
         std::string tar;
         return gunzip(bytes, tar) && unpack(tar, files) && metadata(files)["is_backup"] == "true" ? Error::IsBackup : Error::Corrupt;
@@ -501,14 +504,33 @@ Error applyPreset(const std::string& bytes, const std::string& libraryRoot, app:
     if (metadata(files)["is_backup"] == "true") return Error::IsBackup;
 
     // What the preset does not mention goes back to its default.
-    app::Values read = presetDefaults();
+    read = presetDefaults();
     int known = 0;
     for (const Entry& e : files) {
         if (!isPreferences(base(e.name))) continue;
         if (!fromXml(e.data, read)) return Error::Corrupt;
         known++;
     }
-    if (!known) return Error::Corrupt;
+    return known ? Error::None : Error::Corrupt;
+}
+
+} // namespace
+
+Error presetValues(const std::string& bytes, app::Values& values)
+{
+    std::vector<Entry> files;
+    app::Values read;
+    const Error e = readPreset(bytes, files, read);
+    if (e == Error::None) values = std::move(read);
+    return e;
+}
+
+Error applyPreset(const std::string& bytes, const std::string& libraryRoot, app::Values& values)
+{
+    std::vector<Entry> files;
+    app::Values read;
+    const Error e = readPreset(bytes, files, read);
+    if (e != Error::None) return e;
 
     const Entry* code = find(files, "liveprog");
     const std::string target = safeName(base(read["liveprog_file"]));

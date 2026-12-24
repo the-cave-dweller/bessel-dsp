@@ -1,9 +1,12 @@
 #include "Files.h"
 #include "Archive.h"
+#include "DesktopConf.h"
 #include "Paths.h"
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <glib.h>
+#include <sstream>
 
 namespace fs = std::filesystem;
 
@@ -152,10 +155,49 @@ bool remove(const std::string& folder, const std::string& name, std::string* err
     return true;
 }
 
+std::vector<std::string> importable(const std::string& folder)
+{
+    std::vector<std::string> extensions;
+    for (const auto& lib : archive::libraries())
+        if (folder == lib.folder)
+            extensions.assign(lib.extensions.begin(), lib.extensions.end());
+    if (folder == "Presets")
+        extensions.push_back(".conf");
+    return extensions;
+}
+
+// A preset or the settings of JamesDSP for Linux: kept as a preset of this
+// program, with the files it names beside it or where it says.
+static std::string importConf(const std::string& source, std::string* error)
+{
+    std::error_code ec;
+    std::string text, name = archive::safeName(stem(fs::path(source).filename().string()));
+    app::Values values;
+    {
+        std::ifstream in(source, std::ios::binary);
+        std::ostringstream all;
+        if (in && fs::file_size(source, ec) < (1u << 20))
+            all << in.rdbuf();
+        text = all.str();
+    }
+    if (!desktopconf::convert(text, fs::path(source).parent_path().string(), paths::library(), values)) {
+        fail(error, ec, "unsupported");
+        return {};
+    }
+    if (name.empty())
+        name = "file";
+    std::string target = name + ".tar";
+    for (int n = 2; fs::exists(path("Presets", target), ec) && n < 1000; n++)
+        target = name + " (" + std::to_string(n) + ").tar";
+    return write("Presets", target, archive::makePreset(values, paths::library()), false, error) ? target : std::string();
+}
+
 std::string import(const std::string& folder, const std::string& source, std::string* error)
 {
     std::error_code ec;
     const std::string original = fs::path(source).filename().string();
+    if (folder == "Presets" && extension(original) == ".conf")
+        return importConf(source, error);
     if (!supported(folder, original)) {
         fail(error, ec, "unsupported");
         return {};

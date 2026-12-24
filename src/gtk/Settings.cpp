@@ -1,5 +1,6 @@
 // The pages of settings.
 #include "Archive.h"
+#include "DesktopConf.h"
 #include "Paths.h"
 #include "Themes.h"
 #include "Ui.h"
@@ -327,7 +328,18 @@ void backupPage()
         });
     }});
     GtkWidget* load = row({t("backup_restore"), t("backup_restore_summary"), "settings_backup_restore", [] { restore(); }});
-    openPage(t("backup_settings"), column({section(t("backup_manual_backup"), {create, load}), note(t("x_backup_compatible"))}));
+    std::vector<GtkWidget*> parts = {section(t("backup_manual_backup"), {create, load}), note(t("x_backup_compatible"))};
+    // Only where JamesDSP for Linux has left something.
+    if (!desktopconf::folder().empty()) {
+        GtkWidget* bring = row({t("x_desktop_bring"), t("x_desktop_text"), "download", [] {
+            int presets = 0, files = 0;
+            core().bringDesktop(t("x_desktop_title"), &presets, &files);
+            toast(presets || files ? tf("x_desktop_done", {std::to_string(presets), std::to_string(files)}) : t("x_desktop_nothing"));
+        }});
+        parts.push_back(section(t("x_desktop_title"), {bring}));
+    }
+    parts.push_back(note(t("x_desktop_note")));
+    openPage(t("backup_settings"), column(parts));
 }
 
 // ----------------------------------------------------------------- misc

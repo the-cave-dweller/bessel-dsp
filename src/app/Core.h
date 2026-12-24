@@ -72,6 +72,9 @@ public:
     void revert();
     bool savePreset(const std::string& name, std::string* error = nullptr);
     bool loadPreset(const std::string& name);
+    // What JamesDSP for Linux has in this account, into the library: its presets, its
+    // settings as the preset `settingsName` and its files. False when it has nothing here.
+    bool bringDesktop(const std::string& settingsName, int* presets, int* files);
     std::string makeBackup();
     // 0 good, else the archive::Error. files: how many library files it wrote.
     int restoreBackup(const std::string& bytes, bool clean, int* files);

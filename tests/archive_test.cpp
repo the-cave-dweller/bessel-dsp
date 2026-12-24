@@ -165,7 +165,7 @@ static void testPreset(const std::string& tmp)
     const std::string preset = archive::makePreset(values, root);
 
     std::vector<archive::Entry> files;
-    check(archive::unpack(preset, files) && files.size() == 16, "preset: 14 groups, script and metadata");
+    check(archive::unpack(preset, files) && files.size() == 17, "preset: 15 groups, script and metadata");
     const auto* limiter = find(files, "dsp_output_control.xml");
     check(limiter && limiter->data.find("<float name=\"limiter_threshold\" value=\"-0.1\" />") != std::string::npos, "xml: float -0.1");
     const auto* bass = find(files, "dsp_bass.xml");
@@ -227,9 +227,9 @@ static void testBackup(const std::string& tmp)
     const std::string backup = archive::makeBackup(values, root);
     std::string plain;
     std::vector<archive::Entry> files;
-    check(archive::gunzip(backup, plain) && archive::unpack(plain, files) && files.size() == 14 + library.size() + 1,
+    check(archive::gunzip(backup, plain) && archive::unpack(plain, files) && files.size() == 15 + library.size() + 1,
           "backup: gzip with groups, files and metadata");
-    check(files.size() > 19 && files[18].name == "Presets/P 2.tar" && files[19].name == "Presets/P 10.tar", "backup: natural order");
+    check(files.size() > 20 && files[19].name == "Presets/P 2.tar" && files[20].name == "Presets/P 10.tar", "backup: natural order");
 
     write(other + "/Convolver/old.wav", "old");
     write(other + "/Convolver/keep.txt", "kept");

@@ -5,6 +5,13 @@ archive_test = executable('archive_test',
 )
 test('archive', archive_test, args: [assets_dir])
 
+desktopconf_test = executable('desktopconf_test',
+  'desktopconf_test.cpp', '../src/app/DesktopConf.cpp', '../src/app/Archive.cpp', '../src/app/Script.cpp',
+  include_directories: [include_directories('../src/app'), engine_inc],
+  dependencies: gio_dep,
+)
+test('desktopconf', desktopconf_test)
+
 correction_test = executable('correction_test',
   'correction_test.cpp', '../src/app/Correction.cpp',
   include_directories: include_directories('../src/app'),

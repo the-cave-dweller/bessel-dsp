@@ -24,6 +24,8 @@ std::string makePreset(const app::Values& values, const std::string& libraryRoot
 // On success `values` holds every preset key (the default for those the preset does not mention) and the
 // Liveprog script it carries has been written or merged into libraryRoot/Liveprog.
 Error applyPreset(const std::string& bytes, const std::string& libraryRoot, app::Values& values);
+// The settings alone: nothing is written.
+Error presetValues(const std::string& bytes, app::Values& values);
 
 std::string makeBackup(const app::Values& values, const std::string& libraryRoot);        // .tar.gz
 // clean: empty the libraries first. files: how many library files were written.

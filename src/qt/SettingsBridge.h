@@ -16,6 +16,8 @@ class SettingsBridge : public QObject {
     // [{value, text}], each with the name it gives itself
     Q_PROPERTY(QVariantList languages READ languages CONSTANT)
     Q_PROPERTY(QString library READ library CONSTANT) // the folder of the files
+    // Whether JamesDSP for Linux has left presets or files in this account.
+    Q_PROPERTY(bool desktopFound READ desktopFound CONSTANT)
     // What the report says may be another thing now.
     Q_PROPERTY(QString report READ report NOTIFY reportChanged)
 public:
@@ -25,6 +27,7 @@ public:
     QVariantList profiles() const;
     QVariantList languages() const;
     QString library() const;
+    bool desktopFound() const;
     QString report() const;
 
     // The colours of the picker: [{id, title, primary, container, surface, outline}]
@@ -36,6 +39,7 @@ public:
 
     Q_INVOKABLE void backup();
     Q_INVOKABLE void restore();
+    Q_INVOKABLE void bringDesktop(); // what JamesDSP for Linux has, into the library
     Q_INVOKABLE void repair();
 
     Q_INVOKABLE void saveReport();
