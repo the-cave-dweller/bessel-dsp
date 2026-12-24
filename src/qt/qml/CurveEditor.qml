@@ -190,11 +190,11 @@ AppPage {
         // A long list scrolls by itself, so the curve stays near.
         ListView {
             id: list
-            readonly property bool long: root.items.length > 5
+            readonly property bool tall: root.items.length > 5
             visible: root.editing < 0 && root.items.length > 0
             width: parent.width
-            height: long ? 310 : contentHeight
-            interactive: long
+            height: tall ? 310 : contentHeight
+            interactive: tall
             boundsBehavior: Flickable.StopAtBounds
             clip: true
             model: root.editing < 0 ? root.items : []

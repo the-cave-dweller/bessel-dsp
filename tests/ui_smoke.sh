@@ -23,7 +23,8 @@ screens="main settings settings:audio settings:appearance settings:profiles sett
  settings:troubleshooting settings:about apps library:Presets library:DDC library:Convolver library:Liveprog
  params graphic parametric autoeq editor:stereowide.eel"
 if [ "$ui" = qt ]; then
-    screens="$screens bands:eq_bands bands:compander_response profiles"
+    # every-file: each QML file through the compiler, also the ones no screen here loads.
+    screens="$screens bands:eq_bands bands:compander_response profiles headphones every-file"
     complaint='qrc:/|ReferenceError|TypeError|is not a type|unavailable|Cannot assign|QQmlApplicationEngine failed'
 else
     complaint='CRITICAL'

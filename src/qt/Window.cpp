@@ -19,6 +19,7 @@
 #include "Status.h"
 #include "Theme.h"
 #include "Ui.h"
+#include <QDirIterator>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlComponent>
@@ -160,8 +161,18 @@ void Window::build()
 
     // For screenshots and tests: opens a screen right away.
     const QString wanted = qEnvironmentVariable("JAMESDSP_OPEN");
-    if (!wanted.isEmpty())
+    if (wanted == QLatin1String("every-file")) {
+        // Every QML file through the compiler of this Qt, also the ones that
+        // only a dialog or a menu loads. A complaint names its file and line.
+        QDirIterator files(QStringLiteral(":/qml"), {QStringLiteral("*.qml")}, QDir::Files, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            const QQmlComponent one(engine_.get(), QUrl(QStringLiteral("qrc") + files.next()));
+            for (const QQmlError& error : one.errors())
+                g_printerr("%s\n", qPrintable(error.toString()));
+        }
+    } else if (!wanted.isEmpty()) {
         QTimer::singleShot(300, nav_, [nav = nav_, wanted] { nav->open(wanted); });
+    }
 }
 
 bool Window::eventFilter(QObject* watched, QEvent* event)

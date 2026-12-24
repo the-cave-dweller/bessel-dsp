@@ -48,45 +48,51 @@ Sheet {
         });
     }
 
-    Curve {
-        id: view
+    // The keys and the screen reader talk to this item and not to the curve:
+    // an item made in C++ does not have every property of one of Qt Quick.
+    Item {
+        id: holder
         x: 12
         width: parent.width - 24
         height: Math.max(180, Math.min(320, (root.parent ? root.parent.height : 700) - 300))
-        kind: root.key
-        knobs: true
         activeFocusOnTab: true
         Accessible.role: Accessible.Slider
-        Accessible.name: selectedName + " Hz"
-        Accessible.description: app.fixed(selectedGain, digits) + "dB"
-        Accessible.onIncreaseAction: root.put(selected, selectedGain + step)
-        Accessible.onDecreaseAction: root.put(selected, selectedGain - step)
+        Accessible.name: view.selectedName + " Hz"
+        Accessible.description: app.fixed(view.selectedGain, view.digits) + "dB"
+        Accessible.onIncreaseAction: root.put(view.selected, view.selectedGain + view.step)
+        Accessible.onDecreaseAction: root.put(view.selected, view.selectedGain - view.step)
         Keys.onPressed: event => {
             const big = event.modifiers & Qt.ShiftModifier ? 5 : 1;
             event.accepted = true;
             switch (event.key) {
-            case Qt.Key_Left: selected--; break;
-            case Qt.Key_Right: selected++; break;
-            case Qt.Key_Up: root.put(selected, selectedGain + step * big); break;
-            case Qt.Key_Down: root.put(selected, selectedGain - step * big); break;
-            case Qt.Key_PageUp: root.put(selected, selectedGain + step * 10); break;
-            case Qt.Key_PageDown: root.put(selected, selectedGain - step * 10); break;
-            case Qt.Key_Home: root.put(selected, 0); break;
+            case Qt.Key_Left: view.selected--; break;
+            case Qt.Key_Right: view.selected++; break;
+            case Qt.Key_Up: root.put(view.selected, view.selectedGain + view.step * big); break;
+            case Qt.Key_Down: root.put(view.selected, view.selectedGain - view.step * big); break;
+            case Qt.Key_PageUp: root.put(view.selected, view.selectedGain + view.step * 10); break;
+            case Qt.Key_PageDown: root.put(view.selected, view.selectedGain - view.step * 10); break;
+            case Qt.Key_Home: root.put(view.selected, 0); break;
             default: event.accepted = false;
             }
         }
-        // On a sheet nothing scrolls under it: the touch is taken at once.
-        MouseArea {
-            property int held: -1
+        Curve {
+            id: view
             anchors.fill: parent
-            preventStealing: true
-            cursorShape: Qt.SizeVerCursor
-            onPressed: mouse => {
-                view.forceActiveFocus(Qt.MouseFocusReason);
-                held = view.nearest(mouse.x);
-                root.put(held, view.gainAt(mouse.y));
+            kind: root.key
+            knobs: true
+            // On a sheet nothing scrolls under it: the touch is taken at once.
+            MouseArea {
+                property int held: -1
+                anchors.fill: parent
+                preventStealing: true
+                cursorShape: Qt.SizeVerCursor
+                onPressed: mouse => {
+                    holder.forceActiveFocus(Qt.MouseFocusReason);
+                    held = view.nearest(mouse.x);
+                    root.put(held, view.gainAt(mouse.y));
+                }
+                onPositionChanged: mouse => root.put(held, view.gainAt(mouse.y))
             }
-            onPositionChanged: mouse => root.put(held, view.gainAt(mouse.y))
         }
     }
     // The band last touched: its value a step at a time, or typed.

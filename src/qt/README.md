@@ -130,6 +130,8 @@ Except in `ask`, the function is not called when the dialog is dismissed. They p
 xdg-desktop-portal (`Portal.cpp`); without one, the dialog of Qt opens, which is too wide for a phone.
 
 `JAMESDSP_OPEN=gallery` has a button for each kind, and `gallery:prompt` opens that one.
+`JAMESDSP_OPEN=every-file` puts every QML file through the compiler and prints what this Qt refuses, also in the
+files that only a dialog or a menu loads; `tests/ui_smoke.sh qt` runs it.
 
 ## Components
 
