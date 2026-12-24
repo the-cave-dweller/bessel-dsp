@@ -9,7 +9,7 @@ cat /etc/alpine-release
 apk upgrade --no-cache
 apk add --no-cache alpine-sdk xvfb-run dbus font-dejavu adwaita-icon-theme
 # shellcheck disable=SC2046
-apk add --no-cache $(cd "$src/packaging/alpine" && . ./APKBUILD && echo $makedepends)
+apk add --no-cache $(startdir=$src/packaging/alpine && . "$startdir/APKBUILD" && echo $makedepends)
 
 adduser -D "$user"
 addgroup "$user" abuild
@@ -18,12 +18,13 @@ copy_tree
 step "Build"
 # A throwaway key: abuild signs what it makes, and its index with it.
 as_user "abuild-keygen -a -n"
-cp "$home"/.abuild/*.rsa.pub /etc/apk/keys/
+key=$(find "$home" -name '*.rsa.pub')
+cp "$key" /etc/apk/keys/
 # -d: the dependencies are installed above. -K: the build tree has the audio test.
 as_user "cd packaging/alpine && REPODEST=$home/packages abuild -d -K"
 cp "$home"/packages/packaging/*/*.apk "$out/"
 # From here on as on the machine of someone else, who does not have the key.
-for key in "$home"/.abuild/*.rsa.pub; do rm "/etc/apk/keys/${key##*/}"; done
+rm "/etc/apk/keys/${key##*/}"
 
 list_packages
 for file in "$out"/*.apk; do

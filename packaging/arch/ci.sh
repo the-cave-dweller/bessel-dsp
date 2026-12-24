@@ -39,7 +39,9 @@ pacman -Qq | grep -x -e pulseaudio -e pipewire-pulse
 try "Program (GTK)" check_program
 try "Screens of the GTK interface" as_user "sh tests/ui_smoke.sh gtk"
 
-# Takes the place of pipewire-pulse if that came with the package.
+# Takes the place of pipewire-pulse, which came with the package through the
+# empty package pulse-native-provider; both sound servers provide that name.
+pacman -R --noconfirm pulse-native-provider
 yes | LC_ALL=C pacman -S --needed pulseaudio
 try "Audio service on PulseAudio" as_user "sh tests/pulse_bench.sh $home/build/jamesdsp-mobile/src/build-gtk"
 
