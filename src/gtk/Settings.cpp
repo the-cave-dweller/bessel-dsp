@@ -375,7 +375,7 @@ void troubleshootingPage()
         later(refresh, 800);
     }});
     GtkWidget* save = row({t("x_report_save"), "", "save", [] {
-        saveFile("jamesdsp-report.txt", core().report(), [](bool saved) {
+        saveFile("bessel-dsp-report.txt", core().report(), [](bool saved) {
             if (saved)
                 toast(t("x_saved"));
         });
@@ -401,7 +401,7 @@ void aboutPage()
 {
     GtkWidget* logo = gtk_image_new_from_icon_name(APP_ID);
     gtk_image_set_pixel_size(GTK_IMAGE(logo), 88);
-    GtkWidget* name = text("JamesDSP", "title-1");
+    GtkWidget* name = text("BesselDSP", "title-1");
     gtk_label_set_xalign(GTK_LABEL(name), 0.5f);
     GtkWidget* what = text(t("x_app_name"), "jd-hint");
     gtk_label_set_xalign(GTK_LABEL(what), 0.5f);
@@ -413,13 +413,19 @@ void aboutPage()
     openPage(t("about_settings"),
              column({head, section(t("credits_build_info"), {row({t("credits_version"), APP_VERSION})}),
                      section(t("credits"),
-                             {link("James Fung (james34602)", t("credits_dsp"), "https://github.com/james34602/JamesDSPManager"),
+                             {link("James Fung (james34602)", t("x_credits_dsp"), "https://github.com/james34602/JamesDSPManager"),
                               link("Tim Schneeberger (ThePBone)", t("x_credits_ui"), "https://github.com/timschneeb/RootlessJamesDSP"),
-                              link("Audio4Linux", t("x_credits_fork"), "https://github.com/Audio4Linux/JDSP4Linux"),
-                              link("Jaakko Pasanen", "AutoEq", "https://github.com/jaakkopasanen/AutoEq")}),
+                              link("Audio4Linux", t("x_credits_fork"), "https://github.com/Audio4Linux/JDSP4Linux")}),
+                     section(t("x_thanks"),
+                             {link(t("x_thanks_translators"), t("x_thanks_translators_text"), "https://github.com/timschneeb/RootlessJamesDSP"),
+                              link("Jaakko Pasanen", t("x_thanks_autoeq"), "https://github.com/jaakkopasanen/AutoEq"),
+                              link("Cockos", t("x_thanks_eel"), "https://www.cockos.com/EEL2/"),
+                              row({"Erik de Castro Lopo, David Reid, Ivano Primi, Daniel A. Atkinson", t("x_thanks_code")}),
+                              link("Google, Pictogrammers", t("x_thanks_icons"), "https://pictogrammers.com/library/mdi/"),
+                              link("GNOME", t("x_thanks_gtk"), "https://www.gnome.org/")}),
                      section(t("x_licence"), {link(t("x_licence_text"), "GPL-3.0", "https://www.gnu.org/licenses/gpl-3.0.html"),
-                                               link(t("x_source"), "github.com/the-cave-dweller/jamesdsp-linux-mobile",
-                                                    "https://github.com/the-cave-dweller/jamesdsp-linux-mobile")})}));
+                                               link(t("x_source"), "github.com/the-cave-dweller/bessel-dsp",
+                                                    "https://github.com/the-cave-dweller/bessel-dsp")})}));
 }
 
 } // namespace
