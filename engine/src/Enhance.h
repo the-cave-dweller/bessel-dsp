@@ -1,5 +1,4 @@
-// Bass and clarity enhancers for one interleaved stereo stream: the Magma
-// bass and the Aurora clarity of the interface, with three modes each.
+// Magma, Aurora, Horizon and Cove for one interleaved stereo stream.
 //
 // Threads: the object has no lock of its own. Its owner keeps set...(),
 // configure() and reset() from overlapping with process(). The setters only
@@ -31,13 +30,14 @@ public:
     // Allocates the delay lines and clears everything but the settings.
     void configure(double sampleRate);
     // Numbers out of range are clamped; an unknown mode leaves the effect off.
+    void setSpace(bool field, double width, double center, double depth, bool blend, int level);
     void setBass(const BassSettings& s);
     void setClarity(const ClaritySettings& s);
     // Forgets the audio heard so far; the effects that are on fade in again.
     void reset();
 
-    // False once both effects are off and have faded out.
-    bool active() const { return bass_.gate.busy() || clarity_.gate.busy(); }
+    // False once all effects are off and have faded out.
+    bool active() const { return bass_.gate.busy() || clarity_.gate.busy() || space_.gate.busy(); }
     // In place. The samples must be finite.
     void process(float* samples, unsigned frames);
 
@@ -171,6 +171,17 @@ private:
     };
 
     template <class Effect> static void run(Effect& e, float* s, unsigned frames);
+
+    struct Space {
+        Gate gate;
+        Glide width, center, depth, feed, cutoff;
+        Ring history;
+        size_t delay = 1;
+        double rate = 48000, glide = 0, low = 0;
+        double midLevel = 0, sideLevel = 0;
+        void start();
+        void render(float* s, unsigned frames);
+    } space_;
 
     Bass bass_;
     Clarity clarity_;

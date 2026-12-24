@@ -40,6 +40,7 @@ SettingsBridge::SettingsBridge(Ui* ui, QObject* parent) : QObject(parent), ui_(u
 {
     // The core changes of profile before it tells anybody else.
     watches_.topic(app::Topic::Status, [this] {
+        Q_EMIT codecChanged();
         Q_EMIT profilesChanged();
         Q_EMIT reportChanged();
     });
@@ -49,6 +50,22 @@ SettingsBridge::SettingsBridge(Ui* ui, QObject* parent) : QObject(parent), ui_(u
         Q_EMIT reportChanged();
     });
     watches_.keys(app::core().app, {"profiles"}, [this] { Q_EMIT profilesChanged(); });
+}
+
+QVariantMap SettingsBridge::codec() const
+{
+    const auto list = app::core().status().codecs;
+    QVariantList choices;
+    for (const auto& item : list.choices)
+        choices.append(QVariantMap{{"value", QString::fromStdString(item.first)}, {"text", QString::fromStdString(item.second)}});
+    return {{"device", QString::fromStdString(list.device)}, {"choices", choices},
+            {"preferred", QString::fromStdString(list.preferred)}, {"active", QString::fromStdString(list.label())},
+            {"failed", list.failed}};
+}
+
+void SettingsBridge::selectCodec(const QString& device, const QString& value)
+{
+    app::core().selectCodec(device.toStdString(), value.toStdString());
 }
 
 QVariantList SettingsBridge::outputs() const

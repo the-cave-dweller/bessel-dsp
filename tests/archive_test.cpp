@@ -138,6 +138,11 @@ static app::Values sample()
     for (const auto& k : archive::presetKeys()) v[k] = app::dspDefaults().at(k);
     v["limiter_threshold"] = "-0.1";
     v["output_postgain"] = "3.25";
+    v["horizon_enable"] = v["cove_enable"] = "true";
+    v["horizon_width"] = "72";
+    v["horizon_center"] = "-2.5";
+    v["horizon_depth"] = "66";
+    v["cove_level"] = "3";
     v["bass_enable"] = "true";
     v["peq_bands"] = "PEQ: <a & \"b\"> 'c' ñandú 音;\nline\t2";
     v["liveprog_enable"] = "true";

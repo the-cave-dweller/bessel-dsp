@@ -17,7 +17,7 @@ pkgdatadir = get_option('prefix') / get_option('datadir') / app_name
 
 subdir('engine')
 
-pulse_dep = dependency('libpulse', version: '>= 12', required: get_option('app'))
+pulse_dep = dependency('libpulse', version: '>= 15', required: get_option('app'))
 gio_dep = dependency('gio-2.0', version: '>= 2.66', required: get_option('app'))
 if pulse_dep.found() and gio_dep.found()
   subdir('src/audio')

@@ -21,3 +21,4 @@ test('correction', correction_test)
 # Needs a sound server: run by hand or by tests/pulse_bench.sh, which starts
 # a PulseAudio of its own when there is one installed.
 pulse_test = executable('pulse_test', 'pulse_test.cpp', dependencies: audio_dep)
+test('codecs', executable('codecs_test', 'codecs_test.cpp', dependencies: audio_dep))

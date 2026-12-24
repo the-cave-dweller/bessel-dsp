@@ -43,6 +43,11 @@ Las mismas pantallas en Qt, para Plasma Mobile y Plasma:
   archivos DDC y scripts, y quedan guardados como preajustes de este programa.
 - **Elegir qué apps se procesan:** todas menos las que dejes fuera, o solo las que elijas, como en la
   versión de PipeWire de JDSP4Linux. Los sonidos de notificación quedan fuera salvo que los quieras dentro.
+- **Bluetooth** en Ajustes → Audio recuerda el códec de cada dispositivo A2DP por servidor.
+  Elige «Usar el del sistema» para borrar la preferencia. El cambio puede pausar la reproducción.
+  PulseAudio ofrece códecs y PipeWire muestra los perfiles de música disponibles. Las llamadas conservan su perfil.
+- **Horizon** ajusta la amplitud estéreo, el centro y la profundidad. **Cove** mezcla los graves
+  entre los auriculares con tres intensidades. No mide la exposición sonora ni limita el volumen.
 - **AutoEQ:** elige tus audífonos entre las mediciones de [AutoEq](https://github.com/jaakkopasanen/AutoEq)
   o carga la tuya, elige una curva objetivo (Harman, campo difuso, tu propio CSV o TXT…) y aplica la
   corrección con un botón. Guárdala con nombre o expórtala como archivo `.vdc`.
@@ -85,7 +90,7 @@ sudo mk-build-deps --install --remove debian/control
 dpkg-buildpackage -us -uc -b
 ```
 
-En cualquier otro sistema (meson, libpulse, y GTK ≥ 4.12 con libadwaita ≥ 1.5 y libsoup 3, o Qt ≥ 6.8
+En cualquier otro sistema (meson, libpulse ≥ 15, y GTK ≥ 4.12 con libadwaita ≥ 1.5 y libsoup 3, o Qt ≥ 6.8
 con sus módulos Quick, Controls y SVG):
 
 ```sh

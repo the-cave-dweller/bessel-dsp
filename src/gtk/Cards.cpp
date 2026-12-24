@@ -440,6 +440,14 @@ GtkWidget* cards()
         card({t("convolver_enable"), "waveform", "convolver_enable", convolverRows()}),
         card({t("liveprog_enable"), "code_tags", "liveprog_enable", liveprogRows()}),
         card({t("tube_enable"), "led_outline", "tube_enable", {sliderRow(dsp(), "tube_drive", {t("tube_drive"), -3, 12, "dB"})}}),
+        card({t("x_horizon_enable"), "cone", "horizon_enable",
+              {sliderRow(dsp(), "horizon_width", {t("x_horizon_width"), 0, 100, "%", 0}),
+               sliderRow(dsp(), "horizon_center", {t("x_horizon_center"), -6, 6, "dB", 1}),
+               sliderRow(dsp(), "horizon_depth", {t("x_horizon_depth"), 0, 100, "%", 0})}}),
+        card({t("x_cove_enable"), "headphones", "cove_enable",
+              {listRow(dsp(), "cove_level", t("x_cove_level"), [] {
+                  return named({"x_cove_mild", "x_cove_medium", "x_cove_strong"}, {1, 2, 3});
+              })}}),
         card({t("stereowide_enable"), "cone", "stereowide_enable", {wideness()}}),
         card({t("crossfeed_enable"), "image_filter_tilt_shift", "bs2b_crossfeed_enable",
               {brought("crossfeed_custom", t("x_brought_crossfeed"), t("x_brought_crossfeed_text"), crossfeedMode), crossfeedMode}}),

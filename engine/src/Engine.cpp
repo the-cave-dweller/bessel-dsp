@@ -280,6 +280,13 @@ void Engine::applyAll(const Settings& s, bool force)
         JamesDSPSetPostGain(dsp_, s.number("output_postgain", 0));
     }
 
+    if (changed("space", join(s, {"horizon_enable", "horizon_width", "horizon_center", "horizon_depth",
+                                   "cove_enable", "cove_level"}), force)) {
+        ControlLock lock(*this);
+        enhancer_.setSpace(s.flag("horizon_enable", false), s.number("horizon_width", 40),
+                           s.number("horizon_center", 0), s.number("horizon_depth", 30),
+                           s.flag("cove_enable", false), s.integer("cove_level", 2));
+    }
     if (changed("magma", join(s, {"magma_enable", "magma_mode", "magma_freq", "magma_gain"}), force)) {
         BassSettings bass;
         bass.on = s.flag("magma_enable", false);

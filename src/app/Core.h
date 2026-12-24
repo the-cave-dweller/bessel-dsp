@@ -41,6 +41,7 @@ public:
     std::vector<audio::Output> outputs() { return service_.outputs(); }
     audio::Meter meter() { return service_.meter(); }
     void restartAudio();
+    void selectCodec(const std::string& device, const std::string& value);
 
     // fn runs on every event of the topic until the owner (a GObject: a
     // widget, usually) is destroyed. Returns the owner.

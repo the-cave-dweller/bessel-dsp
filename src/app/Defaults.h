@@ -30,6 +30,8 @@ inline const Values& dspDefaults()
         {"convolver_mode", "0"}, {"convolver_adv_imp", "-80;-100;0;0;0;0"},
         {"liveprog_enable", "false"}, {"liveprog_file", ""},
         {"tube_enable", "false"}, {"tube_drive", "2"},
+        {"horizon_enable", "false"}, {"horizon_width", "40"}, {"horizon_center", "0"}, {"horizon_depth", "30"},
+        {"cove_enable", "false"}, {"cove_level", "2"},
         {"stereowide_enable", "false"}, {"stereowide_mode", "60"},
         {"bs2b_crossfeed_enable", "false"}, {"bs2b_crossfeed_mode", "5"},
         {"reverb_enable", "false"}, {"reverb_preset", "15"},

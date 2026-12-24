@@ -34,7 +34,8 @@ const std::vector<Group>& groups()
         {"dsp_crossfeed", {"bs2b_crossfeed_enable", "bs2b_crossfeed_mode"}},
         {"dsp_reverb", {"reverb_enable", "reverb_preset"}},
         // Not in the Android app, which keeps any dsp_*.xml of a preset and never reads this one.
-        {"dsp_x_enhance", {"magma_enable", "magma_mode", "magma_freq", "magma_gain", "clarity_enable", "clarity_mode", "clarity_gain"}},
+        {"dsp_x_enhance", {"magma_enable", "magma_mode", "magma_freq", "magma_gain", "clarity_enable", "clarity_mode", "clarity_gain",
+                           "horizon_enable", "horizon_width", "horizon_center", "horizon_depth", "cove_enable", "cove_level"}},
         {"dsp_x_desktop", {"reverb_custom", "crossfeed_custom"}},
     };
     return all;
@@ -44,7 +45,7 @@ bool isFloat(const std::string& key)
 {
     for (const char* f : {"limiter_threshold", "limiter_release", "output_postgain", "compander_timeconstant",
                           "compander_granularity", "bass_max_gain", "peq_preamp", "tube_drive", "stereowide_mode", "magma_freq",
-                          "magma_gain", "clarity_gain"})
+                          "magma_gain", "clarity_gain", "horizon_width", "horizon_center", "horizon_depth"})
         if (key == f) return true;
     return false;
 }

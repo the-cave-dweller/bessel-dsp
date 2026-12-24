@@ -54,6 +54,28 @@ GtkWidget* outputRow()
     return r;
 }
 
+GtkWidget* codecRow()
+{
+    GtkWidget* r = row({t("x_codec"), "", "bluetooth", {}, nullptr, true});
+    auto update = [r] {
+        const auto list = core().status().codecs;
+        gtk_widget_set_visible(r, !list.choices.empty() || !list.preferred.empty());
+        std::string prefix = list.failed ? t("x_codec_failed") : t("x_codec_active");
+        setSummary(r, prefix + list.label() + "\n" + t("x_codec_note"));
+    };
+    core().listen(r, app::Topic::Status, update);
+    update();
+    on(r, "activated", [] {
+        const auto list = core().status().codecs;
+        Options choices = {{"", t("x_codec_system")}};
+        choices.insert(choices.end(), list.choices.begin(), list.choices.end());
+        choose(t("x_codec"), choices, list.preferred, [device = list.device](const std::string& value) {
+            core().selectCodec(device, value);
+        });
+    });
+    return r;
+}
+
 void audioPage()
 {
     GtkWidget* buffer = listRow(prefs(), "latency", t("x_buffer"), [] {
@@ -84,7 +106,7 @@ void audioPage()
     named();
 
     openPage(t("x_audio"),
-             column({section(t("x_output"), {outputRow(), row({t("action_blocked_apps"), "", "app_blocking", [] { openApps(); }, nullptr, true})}),
+             column({section(t("x_output"), {outputRow(), codecRow(), row({t("action_blocked_apps"), "", "app_blocking", [] { openApps(); }, nullptr, true})}),
                      section(t("x_buffer"), {buffer}), delay,
                      section(t("powersave_suspend"), {idle}), hint(t("x_idle_text")),
                      section("", {switchRow(prefs(), "keep_volume", t("x_keep_volume"), t("x_keep_volume_off"), t("x_keep_volume_on")), server}),

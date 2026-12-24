@@ -74,7 +74,7 @@ const Values& appDefaults()
         {"theme", "bessel"}, {"theme_mode", "system"}, {"pure_black", "false"}, {"show_icons", "true"},
         {"language", "system"}, {"editor_size", "13"},
         {"profiles", "false"},
-        {"output_device", ""}, {"latency", "1"}, {"idle_seconds", "5"}, {"keep_volume", "true"},
+        {"bluetooth_codecs", "{}"}, {"output_device", ""}, {"latency", "1"}, {"idle_seconds", "5"}, {"keep_volume", "true"},
         {"excluded_apps", "[]"}, {"only_listed", "false"}, {"process_events", "false"},
         {"autostart", "false"}, {"background", "true"},
         // AutoEQ: the headphones and target chosen, and what the DDC effect had before it.
@@ -181,10 +181,18 @@ void Core::restartAudio()
     post();
 }
 
+void Core::selectCodec(const std::string& device, const std::string& value)
+{
+    audio::CodecPolicy prefs(app.get("bluetooth_codecs"));
+    if (prefs.select(status().codecs, device, value))
+        app.set("bluetooth_codecs", prefs.dump());
+}
+
 audio::Options Core::options() const
 {
     audio::Options o;
     o.powered = dsp.flag("powered_on");
+    o.codecs = audio::CodecPolicy(app.get("bluetooth_codecs"));
     o.output = app.get("output_device");
     o.excluded = excluded();
     o.onlyListed = app.flag("only_listed");
@@ -514,6 +522,10 @@ std::string Core::report()
     line("Sound server", s.server.empty() ? "?" : s.server);
     line("State", std::string(stateName(s.state)) + (s.detail.empty() ? "" : " (" + s.detail + ")"));
     line("Output", s.output.name.empty() ? "none" : s.output.description + " [" + s.output.id() + "], " + s.output.kind);
+    if (!s.codecs.device.empty()) {
+        line("Bluetooth codec", s.codecs.active);
+        line("Preferred codec", s.codecs.preferred.empty() ? "system" : s.codecs.preferred);
+    }
     line("Output rate", std::to_string(s.output.rate) + " Hz");
     line("Processing rate", s.rate ? std::to_string(s.rate) + " Hz" : "-");
     line("Added delay", formatNumber(s.delayMs, 1) + " ms");

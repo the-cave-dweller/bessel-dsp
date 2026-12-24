@@ -661,8 +661,50 @@ static void printCost()
     }
 }
 
+static void testSpace()
+{
+    for (int rate : {8000, 48000, 192000}) {
+        Enhancer e;
+        e.configure(rate);
+        double previous = 0;
+        for (int level = 1; level <= 3; ++level) {
+            e.setSpace(false, 0, 0, 0, true, level);
+            e.reset();
+            Samples a(rate / 5);
+            for (size_t i = 0; i < a.size(); i += 2) a[i] = 1;
+            e.process(a.data(), a.size() / 2);
+            check(a.back() > previous && a.back() < 0.5, "Cove opposite channel", a.back(), "increasing");
+            check(std::abs(a.back() + a[a.size()-2] - 1) < 1e-6, "Cove sum", a.back(), "unity sum");
+            const double ratios[] = {0.45, 0.60, 0.95};
+            double ratio = a.back() / a[a.size()-2];
+            check(std::abs(ratio - ratios[level - 1]) < 1e-5, "Cove bass ratio", ratio, "level target");
+            previous = a.back();
+        }
+        e.setSpace(true, 100, 0, 100, false, 1);
+        e.reset();
+        Samples a(rate / 5, 0.25f);
+        e.process(a.data(), a.size() / 2);
+        check(a.back() == 0.25f, "Horizon mono", a.back(), "unchanged");
+        a.assign(a.size(), 0);
+        a[0] = 1;
+        e.process(a.data(), 1);
+        e.process(a.data()+2, a.size()/2-1);
+        const size_t tap = 2 * size_t(rate * 0.0017 + 0.5);
+        check(a[0] > 1 && a[1] < 0 && a[tap] > 0 && a[tap] == -a[tap+1], "Horizon impulse", a[tap], "side reflection");
+        e.process(a.data(), 1);
+        e.reset();
+        a.assign(a.size(), 0);
+        e.process(a.data(), a.size()/2);
+        check(a == Samples(a.size()), "Space reset", a.back(), "silent");
+        e.setSpace(false, 0, 0, 0, false, 1);
+        e.process(a.data(), a.size()/2);
+        check(!e.active(), "Space bypass", e.active(), "idle");
+    }
+}
+
 int main()
 {
+    testSpace();
     testTables();
     testFormulas();
     testDistortion();

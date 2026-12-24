@@ -195,8 +195,13 @@ void Service::setOptions(const Options& options)
                     || options.route != opt_.route;
     const bool latency = options.latency != opt_.latency;
     const bool power = options.powered != opt_.powered;
+    const bool codecs = opt_.codecs.saved != options.codecs.saved;
     const bool idle = options.idleSeconds != opt_.idleSeconds;
     opt_ = options;
+    if (codecs || power) {
+        lastCard_ = PA_INVALID_INDEX;
+        if (!status_.codecs.choices.empty()) applyCodec();
+    }
     if (idle)
         armIdle(false); // counted again with the new time
     if (latency)
@@ -341,6 +346,8 @@ void Service::connect()
 void Service::disconnect()
 {
     ready_ = haveServer_ = haveSinks_ = false;
+    resetCodecs();
+    lastCard_ = PA_INVALID_INDEX;
     sinks_.clear();
     inputs_.clear();
     module_ = PA_INVALID_INDEX;
@@ -374,7 +381,7 @@ void Service::onReady()
 {
     ready_ = true;
     pa_context_set_subscribe_callback(context_, subscribed, this);
-    done(pa_context_subscribe(context_, (pa_subscription_mask_t)(PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SINK_INPUT | PA_SUBSCRIPTION_MASK_SERVER),
+    done(pa_context_subscribe(context_, (pa_subscription_mask_t)(PA_SUBSCRIPTION_MASK_CARD | PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SINK_INPUT | PA_SUBSCRIPTION_MASK_SERVER),
                               nullptr, nullptr));
     done(pa_context_get_server_info(context_, serverInfo, this));
     done(pa_context_get_sink_info_list(context_, sinkListed, this));
@@ -419,7 +426,15 @@ void Service::subscribed(pa_context* context, pa_subscription_event_type_t type,
 {
     auto* s = static_cast<Service*>(data);
     const unsigned what = type & PA_SUBSCRIPTION_EVENT_FACILITY_MASK, event = type & PA_SUBSCRIPTION_EVENT_TYPE_MASK;
-    if (what == PA_SUBSCRIPTION_EVENT_SINK_INPUT) {
+    if (what == PA_SUBSCRIPTION_EVENT_CARD) {
+        if (event == PA_SUBSCRIPTION_EVENT_REMOVE && index == s->lastCard_)
+            s->lastCard_ = PA_INVALID_INDEX;
+        if (index == s->codecCard_) {
+            s->resetCodecs();
+            s->notify(kStatus);
+            if (event != PA_SUBSCRIPTION_EVENT_REMOVE) s->evaluate();
+        }
+    } else if (what == PA_SUBSCRIPTION_EVENT_SINK_INPUT) {
         if (event == PA_SUBSCRIPTION_EVENT_REMOVE) {
             s->inputs_.erase(index);
             s->evaluate();
@@ -479,6 +494,8 @@ void Service::sinkInfo(pa_context*, const pa_sink_info* i, int eol, void* data)
     }
     Sink& k = s->sinks_[i->index];
     k.index = i->index;
+    k.card = i->card;
+    k.codec = prop(i->proplist, "bluetooth.codec");
     k.module = i->owner_module;
     k.name = i->name ? i->name : "";
     k.description = i->description ? i->description : k.name;
@@ -550,6 +567,105 @@ const Service::Sink* Service::pickOutput() const
 
 // Brings what exists to what is wanted. Called after every piece of news
 // from the server, so it only ever takes the next step.
+void Service::resetCodecs()
+{
+    if (codecQuery_) {
+        pa_operation_cancel(codecQuery_);
+        pa_operation_unref(codecQuery_);
+        codecQuery_ = nullptr;
+    }
+    codecCard_ = codecSink_ = PA_INVALID_INDEX;
+    status_.codecs = {};
+}
+
+void Service::discoverCodecs(const Sink* out)
+{
+    const bool wireless = out && out->kind == "bluetooth" && out->card != PA_INVALID_INDEX;
+    if (!wireless && codecCard_ == PA_INVALID_INDEX)
+        return;
+    if (wireless && codecSink_ == out->index && codecCard_ == out->card && codecHint_ == out->codec)
+        return;
+    resetCodecs();
+    notify(kStatus);
+    if (!wireless || stopping_)
+        return;
+    codecCard_ = out->card;
+    codecSink_ = out->index;
+    codecHint_ = out->codec;
+    codecQuery_ = pa_context_get_card_info_by_index(context_, codecCard_, [](pa_context*, const pa_card_info* card, int end, void* data) {
+        auto& self = *static_cast<Service*>(data);
+        if (end || !card || !card->name || !card->active_profile2 || !card->active_profile2->name)
+            return;
+        auto& list = self.status_.codecs;
+        const std::string profile = card->active_profile2->name;
+        const bool pw = profile.find("a2dp-sink") == 0;
+        if (!pw && profile != "a2dp_sink")
+            return; // Never force a call into a music profile.
+        list.device = Codecs::key(card->name, pw);
+        if (list.device.empty())
+            return;
+        list.active = pw ? profile : self.codecHint_;
+        if (pw) {
+            for (unsigned i = 0; card->profiles2 && i < card->n_profiles; ++i) {
+                const auto* p = card->profiles2[i];
+                if (p && p->available && p->name && std::string(p->name).find("a2dp-sink") == 0)
+                    list.choices.emplace_back(p->name, p->description ? p->description : p->name);
+            }
+            self.applyCodec();
+        } else {
+            self.codecPath_ = "/card/" + std::string(card->name) + "/bluez";
+            done(self.codecQuery_);
+            self.codecQuery_ = pa_context_send_message_to_object(self.context_, self.codecPath_.c_str(), "list-codecs", nullptr,
+                [](pa_context*, int ok, char* response, void* user) {
+                    auto& service = *static_cast<Service*>(user);
+                    if (ok) service.status_.codecs.readList(response);
+                    service.applyCodec();
+                }, &self);
+            if (!self.codecQuery_) self.applyCodec();
+        }
+    }, this);
+}
+
+void Service::applyCodec()
+{
+    auto& list = status_.codecs;
+    if (list.device.empty() || stopping_) return;
+    list.preferred = opt_.codecs.get(list.device);
+    list.failed = !list.preferred.empty() && !list.offers(list.preferred);
+    notify(kStatus);
+    // A switch recreates the sink. Don't switch again on that event or
+    // override another application's choice during the same connection.
+    if (list.preferred.empty() || list.failed || !opt_.powered ||
+        (lastCard_ == codecCard_ && lastChoice_ == list.preferred))
+        return;
+    lastCard_ = codecCard_;
+    lastChoice_ = list.preferred;
+    if (list.active == list.preferred) return;
+    auto complete = [](pa_context*, int ok, void* data) {
+        auto& self = *static_cast<Service*>(data);
+        if (!ok) {
+            self.status_.codecs.failed = true;
+            self.notify(kStatus);
+        }
+    };
+    if (codecQuery_) {
+        pa_operation_unref(codecQuery_);
+        codecQuery_ = nullptr;
+    }
+    if (list.device.find("pw.") == 0)
+        codecQuery_ = pa_context_set_card_profile_by_index(context_, codecCard_, list.preferred.c_str(), complete, this);
+    else
+        codecQuery_ = pa_context_send_message_to_object(context_, codecPath_.c_str(), "switch-codec",
+            Json(list.preferred).dump().c_str(), [](pa_context*, int ok, char*, void* data) {
+                auto& self = *static_cast<Service*>(data);
+                if (!ok) {
+                    self.status_.codecs.failed = true;
+                    self.notify(kStatus);
+                }
+            }, this);
+    if (!codecQuery_) list.failed = true;
+}
+
 void Service::evaluate()
 {
     if (!ready_ || !haveServer_ || !haveSinks_)
@@ -557,6 +673,7 @@ void Service::evaluate()
     const Sink* out = pickOutput();
     const Sink* own = findSink(opt_.sinkName);
 
+    discoverCodecs(out);
     // Known even while off: the profile of the output follows it.
     Output shown;
     if (out) {

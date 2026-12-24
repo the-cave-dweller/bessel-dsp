@@ -20,6 +20,7 @@
 // under its lock. The public functions take that lock and may be called from
 // the main thread; the callbacks are delivered in the main thread.
 #pragma once
+#include "Codecs.h"
 #include "DriftBuffer.h"
 #include "Engine.h"
 #include "Guardian.h"
@@ -68,6 +69,7 @@ struct App {
 };
 
 struct Options {
+    CodecPolicy codecs;
     bool powered = true;
     std::string output;                // sink name; empty follows the default of the system
     std::vector<std::string> excluded; // application ids
@@ -81,6 +83,7 @@ struct Options {
 };
 
 struct Status {
+    Codecs codecs;
     State state = State::Connecting;
     std::string detail;
     std::string server;   // name of the sound server
@@ -118,6 +121,8 @@ public:
 
 private:
     struct Sink {
+        uint32_t card = PA_INVALID_INDEX;
+        std::string codec;
         uint32_t index = PA_INVALID_INDEX, module = PA_INVALID_INDEX;
         std::string name, description, monitor, port, portDescription, kind;
         unsigned rate = 0, channels = 0;
@@ -217,6 +222,12 @@ private:
     std::atomic<float> peak_{0.0f}, load_{0.0f};
     std::atomic<unsigned> dropouts_{0};
 
+    void resetCodecs();
+    void discoverCodecs(const Sink* out);
+    void applyCodec();
+    pa_operation* codecQuery_ = nullptr;
+    uint32_t codecCard_ = PA_INVALID_INDEX, codecSink_ = PA_INVALID_INDEX, lastCard_ = PA_INVALID_INDEX;
+    std::string codecPath_, codecHint_, lastChoice_;
     Status status_;
     std::atomic<unsigned> pending_{0};
     std::shared_ptr<Service*> alive_;

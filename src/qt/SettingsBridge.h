@@ -10,6 +10,7 @@ class Ui;
 class SettingsBridge : public QObject {
     Q_OBJECT
     // [{name, text, port}], with what it is and where it comes out apart
+    Q_PROPERTY(QVariantMap codec READ codec NOTIFY codecChanged)
     Q_PROPERTY(QVariantList outputs READ outputs NOTIFY outputsChanged)
     // The outputs that have settings of their own: [{id, name, active}]
     Q_PROPERTY(QVariantList profiles READ profiles NOTIFY profilesChanged)
@@ -23,6 +24,8 @@ class SettingsBridge : public QObject {
 public:
     SettingsBridge(Ui* ui, QObject* parent);
 
+    QVariantMap codec() const;
+    Q_INVOKABLE void selectCodec(const QString& device, const QString& value);
     QVariantList outputs() const;
     QVariantList profiles() const;
     QVariantList languages() const;
@@ -46,6 +49,7 @@ public:
     Q_INVOKABLE void copyReport();
 
 Q_SIGNALS:
+    void codecChanged();
     void outputsChanged();
     void profilesChanged();
     void reportChanged();

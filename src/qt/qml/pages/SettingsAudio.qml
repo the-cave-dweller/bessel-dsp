@@ -42,6 +42,19 @@ AppPage {
             arrow: true
             onActivated: root.chooseOutput()
         }
+        ActionRow {
+            readonly property var info: settings.codec
+            visible: info.choices.length > 0 || info.preferred.length > 0
+            title: T.x_codec
+            subtitle: (info.failed ? T.x_codec_failed : T.x_codec_active) + info.active + "\n" + T.x_codec_note
+            name: "bluetooth"
+            arrow: true
+            onActivated: {
+                const device = info.device;
+                const options = [{ value: "", text: T.x_codec_system }].concat(Array.from(info.choices));
+                ui.choose(T.x_codec, options, info.preferred, value => settings.selectCodec(device, value));
+            }
+        }
         ActionRow { title: T.action_blocked_apps; name: "app_blocking"; arrow: true; onActivated: nav.open("apps") }
     }
     Section {

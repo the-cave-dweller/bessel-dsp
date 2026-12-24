@@ -169,6 +169,29 @@ Column {
         }
     }
     Card {
+        title: T.x_horizon_enable
+        name: "cone"
+        key: "horizon_enable"
+        Rows {
+            SliderRow { key: "horizon_width"; title: T.x_horizon_width; from: 0; to: 100; unit: "%"; digits: 0 }
+            SliderRow { key: "horizon_center"; title: T.x_horizon_center; from: -6; to: 6; unit: "dB"; digits: 1 }
+            SliderRow { key: "horizon_depth"; title: T.x_horizon_depth; from: 0; to: 100; unit: "%"; digits: 0 }
+        }
+    }
+    Card {
+        title: T.x_cove_enable
+        name: "headphones"
+        key: "cove_enable"
+        Rows {
+            ListRow {
+                key: "cove_level"
+                title: T.x_cove_level
+                values: [1, 2, 3]
+                names: [T.x_cove_mild, T.x_cove_medium, T.x_cove_strong]
+            }
+        }
+    }
+    Card {
         title: T.stereowide_enable
         name: "cone"
         key: "stereowide_enable"

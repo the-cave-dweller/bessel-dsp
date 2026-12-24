@@ -400,11 +400,77 @@ void Enhancer::Clarity::render(float* s, unsigned frames)
     gain.finish();
 }
 
-// ---- Both ----
+// Horizon adds early reflections to the side signal. Cove mixes the
+// low-frequency difference into the opposite ear, preserving the mono sum.
+void Enhancer::setSpace(bool field, double width, double center, double depth, bool blend, int level)
+{
+    auto& x = space_;
+    x.gate.on = field || blend;
+    x.width.target = field ? clampTo(width, 0, 100, 40) / 100 : 0;
+    x.center.target = field ? clampTo(center, -6, 6, 0) : 0;
+    x.center.target = std::pow(10., x.center.target / 20) - 1;
+    x.depth.target = field ? clampTo(depth, 0, 100, 30) / 100 : 0;
+    level = std::clamp(level, 1, 3);
+    // Opposite/direct low-frequency ratio, normalized to keep mono at unity.
+    constexpr double ratios[] = {0.45, 0.60, 0.95};
+    const double ratio = ratios[level - 1];
+    x.feed.target = blend ? 2 * ratio / (1 + ratio) : 0;
+    x.cutoff.target = level == 3 ? 650 : 700;
+}
+
+void Enhancer::Space::start()
+{
+    gate.running = 0;
+    gate.mix = 0;
+    gate.warm = unsigned(rate * kWarmSeconds);
+    history.clear();
+    midLevel = sideLevel = 0;
+    low = 0;
+    for (auto* v : {&width, &center, &depth, &feed, &cutoff})
+        v->now = v->target;
+}
+
+void Enhancer::Space::render(float* s, unsigned frames)
+{
+    for (unsigned i = 0; i < frames; ++i, s += 2) {
+        width.step(glide);
+        center.step(glide);
+        depth.step(glide);
+        feed.step(glide);
+        cutoff.step(glide);
+        history.push(s);
+        const Pair early = history.back(delay), late = history.back(3 * delay);
+        const double mid = (double(s[0]) + s[1]) * 0.5;
+        const double side = (double(s[0]) - s[1]) * 0.5;
+        const double echo = (early.l - early.r - 0.5 * (late.l - late.r)) * 0.25;
+        // Reduce widening when the stereo difference already dominates.
+        midLevel += glide * (std::abs(mid) - midLevel);
+        sideLevel += glide * (std::abs(side) - sideLevel);
+        const double focus = midLevel / (midLevel + sideLevel + 1e-12);
+        const double extra = side * width.now * (0.2 + 0.5 * focus) + depth.now * echo;
+        const double w = 2 * kPi * cutoff.now / rate;
+        low += w / (1 + w) * (side + extra - low);
+        const double delta = extra - feed.now * low;
+        s[0] += mid * center.now + delta;
+        s[1] += mid * center.now - delta;
+    }
+    if (std::abs(low) < 1e-30) low = 0;
+    if (midLevel < 1e-30) midLevel = 0;
+    if (sideLevel < 1e-30) sideLevel = 0;
+    for (auto* v : {&width, &center, &depth, &feed, &cutoff})
+        v->finish();
+}
+
 
 void Enhancer::configure(double sampleRate)
 {
     const double rate = clampTo(sampleRate, 8000, 384000, 48000);
+    space_.rate = rate;
+    space_.delay = size_t(0.0017 * rate + 0.5);
+    space_.history.allocate(3 * space_.delay + 1);
+    space_.glide = 1 / (rate * kGlideSeconds);
+    space_.gate.rise = space_.gate.fall = 1 / (rate * kCrossSeconds);
+    space_.gate.running = -1;
     bass_.configure(rate);
     clarity_.configure(rate);
 }
@@ -433,6 +499,7 @@ void Enhancer::reset()
     // Starting clears the state of the mode; see run().
     bass_.gate.running = -1;
     clarity_.gate.running = -1;
+    space_.gate.running = -1;
 }
 
 template <class Effect>
@@ -467,6 +534,7 @@ void Enhancer::process(float* samples, unsigned frames)
 {
     run(bass_, samples, frames);
     run(clarity_, samples, frames);
+    run(space_, samples, frames);
 }
 
 } // namespace jdsp

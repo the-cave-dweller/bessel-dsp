@@ -43,6 +43,11 @@ The same screens in Qt, for Plasma Mobile and Plasma:
   scripts, and are kept as presets of this program.
 - **Choose which apps are processed:** all but the ones you leave out, or only the ones you pick, as in
   the PipeWire version of JDSP4Linux. Notification sounds stay out unless you want them in.
+- **Bluetooth** in Settings → Audio remembers a codec for each A2DP device on each sound server.
+  Choose Follow system to clear the preference. Switching may pause playback. PulseAudio lists codecs
+  and PipeWire exposes the available music profiles. Calls keep their own profile.
+- **Horizon** adjusts stereo width, center and depth. **Cove** blends bass between headphones
+  at three strengths. It does not measure sound exposure or limit listening levels.
 - **AutoEQ:** pick your headphones from the measurements of [AutoEq](https://github.com/jaakkopasanen/AutoEq)
   or load your own, choose a target curve (Harman, diffuse field, your own CSV or TXT…), and apply the
   correction with one button. Save it by name or export it as a `.vdc` file.
@@ -85,7 +90,7 @@ sudo mk-build-deps --install --remove debian/control
 dpkg-buildpackage -us -uc -b
 ```
 
-Anywhere else (meson, libpulse, and GTK ≥ 4.12 with libadwaita ≥ 1.5 and libsoup 3, or Qt ≥ 6.8 with
+Anywhere else (meson, libpulse ≥ 15, and GTK ≥ 4.12 with libadwaita ≥ 1.5 and libsoup 3, or Qt ≥ 6.8 with
 its Quick, Controls and SVG modules):
 
 ```sh
