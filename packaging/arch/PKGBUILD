@@ -1,0 +1,65 @@
+pkgbase=jamesdsp-mobile
+pkgname=(jamesdsp-mobile-gtk jamesdsp-mobile-qt)
+# Read from the file meson.build takes the version from. A pkgver() function
+# would make makepkg rewrite this PKGBUILD inside the checkout.
+# makepkg sets startdir; namcap sources this file without it, from this folder.
+pkgver=$(<"${startdir:-$PWD}/../../VERSION")
+pkgrel=1
+arch=(x86_64 aarch64)
+url='https://github.com/the-cave-dweller/jamesdsp-linux-mobile'
+license=(GPL-3.0-only)
+makedepends=(meson ninja pkgconf
+             glib2 libpulse
+             gtk4 libadwaita libsoup3
+             qt6-base qt6-declarative qt6-svg)
+# No LTO, as in the Debian build. No debug package: two files to hand out.
+options=('!lto' '!debug')
+# No source array: the repository is private, so the checkout is what is built.
+
+build() {
+  local ui
+  for ui in gtk qt; do
+    # AutoEq search of the GTK interface must not vanish silently without libsoup.
+    local extra=()
+    [[ $ui == gtk ]] && extra=(-Dautoeq=enabled)
+    # Buildtype "plain", as debhelper does: the flags of makepkg.conf decide.
+    meson setup "$srcdir/build-$ui" "$startdir/../.." \
+      --prefix=/usr --libexecdir=lib --buildtype=plain --wrap-mode=nodownload \
+      -Dui=$ui "${extra[@]}"
+    # NINJAFLAGS lets a busy or small machine limit the jobs.
+    ninja -C "$srcdir/build-$ui" $NINJAFLAGS
+  done
+}
+
+check() {
+  # The tests cover the engine and the core, the same in both builds. Some are
+  # slow on small boards.
+  meson test -C "$srcdir/build-gtk" --print-errorlogs --timeout-multiplier 4
+}
+
+_package() {
+  meson install -C "$srcdir/build-$1" --destdir "$pkgdir" --no-rebuild
+}
+
+package_jamesdsp-mobile-gtk() {
+  pkgdesc='JamesDSP sound effects for Linux phones and desktops (GTK 4 interface)'
+  depends=(glibc libgcc libstdc++ glib2 libpulse gtk4 libadwaita libsoup3 pango cairo
+           librsvg hicolor-icon-theme pulse-native-provider)
+  optdepends=('xdg-desktop-portal: file dialogs')
+  provides=(jamesdsp-mobile)
+  conflicts=(jamesdsp-mobile)
+
+  _package gtk
+}
+
+package_jamesdsp-mobile-qt() {
+  pkgdesc='JamesDSP sound effects for Linux phones and desktops (Qt 6 interface)'
+  depends=(glibc libgcc libstdc++ glib2 libpulse qt6-base qt6-declarative
+           qt6-svg qt6-wayland ca-certificates hicolor-icon-theme
+           pulse-native-provider)
+  optdepends=('xdg-desktop-portal: file dialogs')
+  provides=(jamesdsp-mobile)
+  conflicts=(jamesdsp-mobile)
+
+  _package qt
+}
