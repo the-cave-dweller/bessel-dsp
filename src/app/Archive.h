@@ -27,9 +27,9 @@ Error applyPreset(const std::string& bytes, const std::string& libraryRoot, app:
 // The settings alone: nothing is written.
 Error presetValues(const std::string& bytes, app::Values& values);
 
-std::string makeBackup(const app::Values& values, const std::string& libraryRoot);        // .tar.gz
+std::string makeBackup(const app::Values& values, const std::string& libraryRoot, const std::vector<Entry>& profiles = {});        // .tar.gz
 // clean: empty the libraries first. files: how many library files were written.
-Error restoreBackup(const std::string& bytes, const std::string& libraryRoot, bool clean, app::Values& values, int* files);
+Error restoreBackup(const std::string& bytes, const std::string& libraryRoot, bool clean, app::Values& values, int* files, std::vector<Entry>* profiles = nullptr);
 std::string backupName();                                    // besseldsp_backup_YYYY-MM-DD_HH-MM.tar.gz
 
 } // namespace archive

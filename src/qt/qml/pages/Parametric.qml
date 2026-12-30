@@ -36,12 +36,8 @@ CurveEditor {
             ui.inform(T.peq_import, read.error);
             return;
         }
-        take(read);
-        const message = app.tf(T.peq_import_success, [read.bands.length]);
-        if (read.skipped)
-            ui.inform(message, app.tf(T.x_filters_skipped, [read.skipped]));
-        else
-            ui.toast(message);
+        const report = app.tf(T.x_studio_apo, [read.bands.length,read.converted,read.disabled,read.skipped,read.commands,read.preamp])
+        ui.confirm(T.peq_import,report,()=>root.take(read),{action:T.peq_import})
     }
 
     chips: [

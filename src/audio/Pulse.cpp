@@ -1,4 +1,5 @@
 #include "Pulse.h"
+#include "ArtonStream.h"
 #include "Realtime.h"
 #include <algorithm>
 #include <cmath>
@@ -193,7 +194,8 @@ void Service::setOptions(const Options& options)
     Lock lock(*this);
     const bool rules = options.excluded != opt_.excluded || options.onlyListed != opt_.onlyListed || options.events != opt_.events
                     || options.route != opt_.route;
-    const bool latency = options.latency != opt_.latency;
+    const bool latency = options.latency != opt_.latency || options.layout != opt_.layout
+        || (options.layout!="stereo" && options.subCutoff!=opt_.subCutoff);
     const bool power = options.powered != opt_.powered;
     const bool codecs = opt_.codecs.saved != options.codecs.saved;
     const bool idle = options.idleSeconds != opt_.idleSeconds;
@@ -222,7 +224,7 @@ Status Service::status()
     s.server = server_;
     if (s.state == State::Running && rate_) {
         const pa_buffer_attr* attr = playback_ && playbackReady_ ? pa_stream_get_buffer_attr(playback_) : nullptr;
-        s.delayMs = buffer_.delaySeconds() * 1000 + (attr ? (double)attr->tlength / kFrame / rate_ * 1000 : 0);
+        s.delayMs = buffer_.delaySeconds() * 1000 + (attr ? (double)attr->tlength / speakers_.bytes() / rate_ * 1000 : 0);
     }
     return s;
 }
@@ -502,6 +504,7 @@ void Service::sinkInfo(pa_context*, const pa_sink_info* i, int eol, void* data)
     k.monitor = i->monitor_source_name ? i->monitor_source_name : "";
     k.rate = i->sample_spec.rate;
     k.channels = i->sample_spec.channels;
+    k.map = i->channel_map;
     k.hardware = (i->flags & PA_SINK_HARDWARE) != 0;
     k.loud = !i->mute && pa_cvolume_is_norm(&i->volume);
     k.port = i->active_port && i->active_port->name ? i->active_port->name : "";
@@ -523,6 +526,8 @@ void Service::inputInfo(pa_context*, const pa_sink_input_info* i, int eol, void*
     in.sink = i->sink;
     in.corked = i->corked != 0;
     in.id = prop(i->proplist, PA_PROP_APPLICATION_PROCESS_BINARY);
+    if (in.id == "pacat" || in.id == "paplay")
+        in.id = streamKey(in.id, prop(i->proplist, PA_PROP_APPLICATION_ID));
     in.name = prop(i->proplist, PA_PROP_APPLICATION_NAME);
     if (in.id.empty())
         in.id = in.name;
@@ -905,6 +910,8 @@ void Service::createStreams(const Sink& own, const Sink& out)
     props = pa_proplist_new();
     pa_proplist_sets(props, "bessel.stream", "output");
     pa_proplist_sets(props, PA_PROP_MEDIA_ROLE, "music");
+    spec.channels = speakers_.configure(opt_.layout,opt_.subCutoff,rate_,block_,out.map,map);
+    zeros_.resize(1024*spec.channels,0.f);
     playback_ = pa_stream_new_with_proplist(context_, "BesselDSP", &spec, &map, props);
     pa_proplist_free(props);
     if (!record_ || !playback_) {
@@ -924,8 +931,8 @@ void Service::createStreams(const Sink& own, const Sink& out)
     pa_stream_set_moved_callback(playback_, streamMoved, this);
     pa_stream_set_underflow_callback(playback_, streamUnderflow, this);
     std::memset(&attr, 0xff, sizeof attr);
-    attr.tlength = rate_ * latency.lengthMs / 1000 * kFrame;
-    attr.minreq = block_ * kFrame;
+    attr.tlength = rate_ * latency.lengthMs / 1000 * speakers_.bytes();
+    attr.minreq = block_ * speakers_.bytes();
     attr.prebuf = 0; // starts at once and plays silence, rather than stopping, when it runs dry
     failed = failed || pa_stream_connect_playback(playback_, out.name.c_str(), &attr,
                                                   (pa_stream_flags_t)(PA_STREAM_ADJUST_LATENCY | PA_STREAM_START_CORKED), nullptr, nullptr);
@@ -1082,7 +1089,7 @@ void Service::resume()
     // than arrives for a while and the sound breaks up once or twice.
     size_t room = pa_stream_writable_size(playback_);
     if (room != (size_t)-1) {
-        for (room -= room % kFrame; room > 0;) {
+        for (room -= room % speakers_.bytes(); room > 0;) {
             const size_t part = std::min(room, zeros_.size() * sizeof(float));
             if (pa_stream_write(playback_, zeros_.data(), part, nullptr, 0, PA_SEEK_RELATIVE) < 0)
                 break;
@@ -1169,7 +1176,7 @@ void Service::read(pa_stream* stream)
 
 void Service::write(pa_stream* stream, size_t bytes)
 {
-    size_t frames = bytes / kFrame;
+    size_t frames = bytes / speakers_.bytes();
     const double now = seconds(), period = (double)block_ / rate_;
     float* block = work_.data();
     float peak = 0;
@@ -1195,7 +1202,7 @@ void Service::write(pa_stream* stream, size_t bytes)
             load *= 0.95f;
         }
         load_.store(load, std::memory_order_relaxed);
-        if (pa_stream_write(stream, block, (size_t)block_ * kFrame, nullptr, 0, PA_SEEK_RELATIVE) < 0)
+        if (pa_stream_write(stream, speakers_.route(block,block_), (size_t)block_ * speakers_.bytes(), nullptr, 0, PA_SEEK_RELATIVE) < 0)
             break;
     }
     if (peak > peak_.load(std::memory_order_relaxed))

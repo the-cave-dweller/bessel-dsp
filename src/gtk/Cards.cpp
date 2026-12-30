@@ -5,6 +5,7 @@
 #include "Script.h"
 #include "Settings.h"
 #include "Ui.h"
+#include "Studio.h"
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -404,9 +405,22 @@ GtkWidget* cards()
                      {0, 1, 2, 4, 5, 7, 8, 9, 11, 15, 16, 17, 18});
     });
 
+    auto ear=[](std::string key,const char* title) {
+        auto* item=row({t(title),"",nullptr,[key,title] {
+            prompt(t(title),dsp().get(key),{t("x_studio_earhint"),true,[](const std::string& value) {
+                std::string result;
+                return studio::parseEar(value,result)?std::string():std::string(t("x_studio_invalid"));
+            }},[key](const std::string& value){
+                std::string result;
+                if (studio::parseEar(value,result)) dsp().set(key,result);
+            });
+        },nullptr,true});
+        return dsp().bind(item,{key},[item,key]{jdsp::Bands b;jdsp::earBands(dsp().get(key),b);setSummary(item,std::to_string(b.size()));});
+    };
     const std::vector<GtkWidget*> all = {
         card({t("output_control_header"), "volume_up", nullptr,
-              {sliderRow(dsp(), "limiter_threshold", {t("output_limiter_threshold"), -60, -0.1, "dB"}),
+              {sliderRow(dsp(),"studio_trim",{t("x_studio_trim"),-60,0,"dB",1,0.1}),
+              sliderRow(dsp(), "limiter_threshold", {t("output_limiter_threshold"), -60, -0.1, "dB"}),
                sliderRow(dsp(), "limiter_release", {t("output_limiter_release"), 1.5, 500, "ms"}),
                sliderRow(dsp(), "output_postgain", {t("output_control_postgain"), -15, 15, "dB"})}}),
         card({t("compander_enable"), "arrow_collapse", "compander_enable",
@@ -432,7 +446,10 @@ GtkWidget* cards()
                }),
                interpolator(),
                bandPreference({"eq_bands", 15, t("eq_enable"), equalizer, eqExact, {"eq_filter_type", "eq_interpolation"}, true})}}),
-        card({t("peq_enable"), "equalizer", "peq_enable", {peqButton}}),
+        card({t("peq_enable"), "equalizer", "peq_enable", {peqButton,
+              listRow(dsp(),"peq_engine",t("x_studio_engine"),[]{return Options{{"legacy","FIR 0.1.1"},{"classic",t("x_studio_classic")},{"auto",t("x_studio_auto")},{"direct",t("x_studio_direct")}};})}}),
+        card({t("x_studio_ear"), "headphones", "ear_enable", {
+            ear("ear_left","x_studio_left"),ear("ear_right","x_studio_right"),row({t("x_studio_earhint")})}}),
         card({t("geq_enable"), "chart_timeline_variant", "geq_enable", {geqButton}}),
         card({t("ddc_enable"), "sine_wave", "ddc_enable",
               {fileRow("DDC", "ddc_file", t("ddc_file")),
@@ -453,8 +470,30 @@ GtkWidget* cards()
               {brought("crossfeed_custom", t("x_brought_crossfeed"), t("x_brought_crossfeed_text"), crossfeedMode), crossfeedMode}}),
         card({t("reverb_enable"), "cube_outline", "reverb_enable",
               {brought("reverb_custom", t("x_brought_reverb"), t("x_brought_reverb_text"), roomType), roomType}}),
+        card({t("x_studio_speaker"),"speaker",nullptr,{
+            listRow(dsp(),"speaker_layout",t("x_studio_layout"),[]{return Options{{"stereo","2.0"},{"2.1","2.1"},{"5.1","5.1"}};}),
+            sliderRow(dsp(),"sub_cutoff",{t("x_studio_sub"),40,180,"Hz",0,1}),
+            row({t("x_studio_fallback")})}}),
     };
     GtkWidget* holder = box(GTK_ORIENTATION_VERTICAL, 14, all);
+    auto* search=gtk_search_entry_new();
+    gtk_widget_set_hexpand(search,true);
+    g_object_set(search,"placeholder-text",t("x_studio_search"),nullptr);
+    auto* compact=gtk_toggle_button_new_with_label(t("x_studio_compact"));
+    prefs().bind(compact,{"studio_compact"},[compact,holder]{
+        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(compact),prefs().flag("studio_compact"));
+        gtk_box_set_spacing(GTK_BOX(holder),prefs().flag("studio_compact")?5:14);
+    });
+    on(compact,"toggled",[compact]{prefs().set("studio_compact",bool(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(compact))));});
+    on(search,"search-changed",[search,all]{
+        auto* query=g_utf8_casefold(gtk_editable_get_text(GTK_EDITABLE(search)),-1);
+        for (auto* c:all) {
+            auto* title=static_cast<const char*>(g_object_get_data(G_OBJECT(c),"effect-title"));
+            gtk_widget_set_visible(c,!title || g_strstr_len(title,-1,query)!=nullptr);
+        }
+        g_free(query);
+    });
+    gtk_box_prepend(GTK_BOX(holder),box(GTK_ORIENTATION_HORIZONTAL,6,{search,compact}));
     return prefs().bind(holder, {"show_icons"}, [all] {
         for (GtkWidget* c : all)
             if (auto* symbol = static_cast<GtkWidget*>(g_object_get_data(G_OBJECT(c), "jd-icon")))

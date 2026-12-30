@@ -227,7 +227,15 @@ int selectConvPartitions(JamesDSPLib *jdsp, unsigned int impulseLengthActual, un
 		type_best = 1;
 	}
 	*seg2Len = mflen_best;
-#ifdef JD_SINGLE_STAGE_CONVOLUTION
+#if defined(JD_SYNC_TAIL)
+    // Bound tail work per callback. No worker or synchronisation on the audio thread.
+    if (latency >= 128 && latency <= 512 && !(latency & (latency - 1))
+        && impulseLengthActual >= 32768) {
+        *seg2Len = 2 * latency;
+        return 2;
+    }
+    return 1;
+#elif defined(JD_SINGLE_STAGE_CONVOLUTION)
 	// The two-stage scheme makes the audio thread wait on a normal-priority worker thread
 	// (TwoStageFFTConvolver task_wait*), which can stall a real-time audio callback for
 	// milliseconds. Single-stage keeps all the work on the calling thread.
@@ -334,6 +342,8 @@ void JamesDSPProcess(JamesDSPLib *jdsp, size_t n)
 	if (jdsp->equalizerEnabled)
 		MultimodalEqualizerProcess(jdsp, n);
 	// Arbitrary magnitude eq
+	if (jdsp->eqProcess)
+		jdsp->eqProcess(jdsp->eqContext, jdsp->tmpBuffer[0], jdsp->tmpBuffer[1], n);
 	if (jdsp->arbitraryMagEnabled)
 		ArbitraryResponseEqualizerProcess(jdsp, n);
 	jdsp_lock(jdsp);
@@ -357,8 +367,10 @@ void JamesDSPProcess(JamesDSPLib *jdsp, size_t n)
 	// Reverb
 	if (jdsp->reverbEnabled)
 		ReverbProcess(jdsp, n);
-	// Output
-	for (size_t i = 0; i < n; i++)
+    if (jdsp->pluginProcess)
+        jdsp->pluginProcess(jdsp->plugin,jdsp->tmpBuffer[0],jdsp->tmpBuffer[1],n);
+    // Output
+    for (size_t i = 0; i < n; i++)
 	{
 		float xL = jdsp->tmpBuffer[0][i] * jdsp->postGain;
 		float xR = jdsp->tmpBuffer[1][i] * jdsp->postGain;
@@ -393,6 +405,8 @@ void JamesDSPProcessCheckBenchmarkReady(JamesDSPLib *jdsp, size_t n)
 	if (jdsp->equalizerEnabled)
 		MultimodalEqualizerProcess(jdsp, n);
 	// Arbitrary magnitude eq
+	if (jdsp->eqProcess)
+		jdsp->eqProcess(jdsp->eqContext, jdsp->tmpBuffer[0], jdsp->tmpBuffer[1], n);
 	if (jdsp->arbitraryMagEnabled)
 		ArbitraryResponseEqualizerProcess(jdsp, n);
 	jdsp_lock(jdsp);
@@ -416,8 +430,10 @@ void JamesDSPProcessCheckBenchmarkReady(JamesDSPLib *jdsp, size_t n)
 	// Reverb
 	if (jdsp->reverbEnabled)
 		ReverbProcess(jdsp, n);
-	// Output
-	for (size_t i = 0; i < n; i++)
+    if (jdsp->pluginProcess)
+        jdsp->pluginProcess(jdsp->plugin,jdsp->tmpBuffer[0],jdsp->tmpBuffer[1],n);
+    // Output
+    for (size_t i = 0; i < n; i++)
 	{
 		float xL = jdsp->tmpBuffer[0][i] * jdsp->postGain;
 		float xR = jdsp->tmpBuffer[1][i] * jdsp->postGain;
@@ -1044,6 +1060,9 @@ void JamesDSPRefreshBlob(JamesDSPLib *jdsp, double targetFs)
 // Init JamesDSP
 void JamesDSPInit(JamesDSPLib *jdsp, int n, float sample_rate)
 {
+	jdsp->pluginProcess = NULL;
+	jdsp->eqProcess = NULL;
+	jdsp->eqContext = NULL;
 	memset(jdsp, 0, sizeof(JamesDSPLib));
 	// Endianness detection
 	unsigned int x = 1;

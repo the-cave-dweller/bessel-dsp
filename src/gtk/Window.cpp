@@ -163,7 +163,7 @@ GtkWidget* deviceCard()
         const audio::Meter m = core().meter();
         const double db = m.peak > 0 ? 20 * std::log10(m.peak) : -99;
         gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(meter), std::clamp((db + 60) / 60, 0.0, 1.0));
-        gtk_label_set_text(GTK_LABEL(load), (fixed(m.load * 100.0, m.load < 0.1 ? 1 : 0) + "\u00a0%").c_str());
+        gtk_label_set_text(GTK_LABEL(load), (fixed(m.load * 100.0, m.load < 0.1 ? 1 : 0) + "\u00a0%\n" + (db<=-99 ? "−∞" : fixed(db,1))+" dBFS").c_str());
         return true;
     };
     auto* ticker = new std::function<bool()>(tick);
@@ -272,7 +272,7 @@ AdwNavigationPage* mainPage()
     GtkWidget* bar = headerBar();
     adw_header_bar_set_title_widget(ADW_HEADER_BAR(bar), adw_window_title_new("BesselDSP", nullptr));
     adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), bar);
-    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), scroll);
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), withStudio(scroll));
     adw_toolbar_view_add_bottom_bar(ADW_TOOLBAR_VIEW(view), bottomBar());
     AdwNavigationPage* page = adw_navigation_page_new(view, "BesselDSP");
     adw_navigation_page_set_tag(page, "main");

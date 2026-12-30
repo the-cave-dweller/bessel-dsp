@@ -21,9 +21,12 @@ pulse_dep = dependency('libpulse', version: '>= 15', required: get_option('app')
 gio_dep = dependency('gio-2.0', version: '>= 2.66', required: get_option('app'))
 if pulse_dep.found() and gio_dep.found()
   subdir('src/audio')
-  subdir('tests')
 endif
 if get_option('app')
   subdir('data')
   subdir('src')
+endif
+
+if pulse_dep.found() and gio_dep.found()
+  subdir('tests')
 endif

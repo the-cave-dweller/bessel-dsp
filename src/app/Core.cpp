@@ -73,7 +73,7 @@ const Values& appDefaults()
     static const Values defaults = {
         {"theme", "bessel"}, {"theme_mode", "system"}, {"pure_black", "false"}, {"show_icons", "true"},
         {"language", "system"}, {"editor_size", "13"},
-        {"profiles", "false"},
+        {"profiles", "false"}, {"studio_compact", "false"},
         {"bluetooth_codecs", "{}"}, {"output_device", ""}, {"latency", "1"}, {"idle_seconds", "5"}, {"keep_volume", "true"},
         {"excluded_apps", "[]"}, {"only_listed", "false"}, {"process_events", "false"},
         {"autostart", "false"}, {"background", "true"},
@@ -134,16 +134,17 @@ bool Core::start()
     worker_ = std::thread([this] { work(); });
 
     dsp.changed = [this] { post(); };
-    dsp.watch({"powered_on"}, [this] { service_.setOptions(options()); });
+    dsp.watch({"powered_on","speaker_layout","sub_cutoff"}, [this] { service_.setOptions(options()); });
     app.changed = [this] { service_.setOptions(options()); };
     app.watch({"profiles"}, [this] {
         const audio::Status now = service_.status();
         if (app.flag("profiles")) {
-            // What is heard now becomes the profile of this output.
+            // Seed a new output only. Re-enabling profiles must restore saved settings.
             profile_ = now.output.id();
             if (!profile_.empty()) {
                 rememberProfile(profile_, outputName(now.output));
-                dsp.move(profilePath(profile_), false);
+                const auto path = profilePath(profile_);
+                dsp.move(path, g_file_test(path.c_str(), G_FILE_TEST_EXISTS), kGlobal);
             }
         } else {
             profile_.clear();
@@ -192,6 +193,8 @@ audio::Options Core::options() const
 {
     audio::Options o;
     o.powered = dsp.flag("powered_on");
+    o.layout = dsp.get("speaker_layout");
+    o.subCutoff = dsp.num("sub_cutoff");
     o.codecs = audio::CodecPolicy(app.get("bluetooth_codecs"));
     o.output = app.get("output_device");
     o.excluded = excluded();
@@ -473,18 +476,67 @@ bool Core::bringDesktop(const std::string& settingsName, int* presets, int* file
 std::string Core::makeBackup()
 {
     dsp.flush();
-    return archive::makeBackup(dsp.values(), library_);
+    std::vector<archive::Entry> profiles;
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator(paths::profiles(),ec)) {
+        if (entry.is_symlink(ec) || !entry.is_regular_file(ec) || entry.path().extension()!=".conf") continue;
+        gchar* text=nullptr;
+        gsize len=0;
+        if (!g_file_get_contents(entry.path().c_str(),&text,&len,nullptr)) return {};
+        profiles.push_back({entry.path().filename().string(),std::string(text,len)});
+        g_free(text);
+    }
+    if (ec) return {};
+    return archive::makeBackup(dsp.values(), library_, profiles);
 }
 
 int Core::restoreBackup(const std::string& bytes, bool clean, int* written)
 {
     Values values = dsp.values();
-    const archive::Error e = archive::restoreBackup(bytes, library_, clean, values, written);
+    dsp.flush();
+    std::vector<archive::Entry> profiles;
+    const archive::Error e = archive::restoreBackup(bytes, library_, clean, values, written, &profiles);
     if (e != archive::Error::None)
         return (int)e;
+    // Keep local device bindings on conflicts. Preserve different incoming copies
+    // separately, including their index, without replacing a live profile.
+    if (!profiles.empty()) {
+        const auto folder=paths::profiles();
+        auto merged=indexOf(folder);
+        std::string recovery;
+        for (const auto& item:profiles) {
+            if (item.name=="index.conf") {
+                auto input=jdsp::Settings::parse(item.data);
+                for (const auto& pair:input.values()) {
+                    auto tab=pair.second.find('\t');
+                    if (tab!=std::string::npos && fileName(pair.second.substr(0,tab))==pair.first && !merged.has(pair.first))
+                        merged.set(pair.first,pair.second);
+                }
+                continue;
+            }
+            auto file=folder+"/"+item.name;
+            if (g_file_test(file.c_str(),G_FILE_TEST_EXISTS)) {
+                gchar* data=nullptr;
+                if (g_file_get_contents(file.c_str(),&data,nullptr,nullptr)) {
+                    const bool same=item.data==data;g_free(data);
+                    if (same) continue;
+                }
+                if (recovery.empty()) {
+                    recovery=folder+"/restored-"+std::to_string(g_get_real_time());
+                    if (g_mkdir_with_parents(recovery.c_str(),0700)!=0) return (int)archive::Error::Io;
+                }
+                file=recovery+"/"+item.name;
+            }
+            if (!g_file_set_contents_full(file.c_str(),item.data.data(),item.data.size(),G_FILE_SET_CONTENTS_CONSISTENT,0600,nullptr))
+                return (int)archive::Error::Io;
+        }
+        if (!recovery.empty()) for (const auto& item:profiles) if (item.name=="index.conf")
+            g_file_set_contents((recovery+"/index.conf").c_str(),item.data.data(),item.data.size(),nullptr);
+        writeIndex(folder,merged);
+    }
     for (const std::string& key : kGlobal)
         values[key] = dsp.get(key);
-    dsp.setAll(values);
+    if (profiles.empty() || profile_.empty()) dsp.setAll(values);
     for (const auto& lib : archive::libraries())
         filesChanged(lib.folder);
     return 0;

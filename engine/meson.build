@@ -4,6 +4,7 @@ jd_sources = run_command('find', jd_root / 'jdsp', '-name', '*.c', check: true).
 
 cc = meson.get_compiler('c')
 threads = dependency('threads')
+libdl = cc.find_library('dl', required: false)
 libm = cc.find_library('m', required: false)
 
 # The library is where the time of every block goes: it gets full optimization
@@ -14,7 +15,7 @@ libm = cc.find_library('m', required: false)
 jd_args = [
   '-w', '-O3', '-fvisibility=hidden',
   '-include', meson.current_source_dir() / 'glue/compat.h',
-  '-DCUSTOM_CMD', '-DJD_SINGLE_STAGE_CONVOLUTION',
+  '-DCUSTOM_CMD', '-DJD_SYNC_TAIL', '-fno-math-errno',
 ]
 jd_args += cc.get_supported_arguments(
   '-Wno-error=incompatible-pointer-types',
@@ -37,32 +38,34 @@ jamesdsp_lib = static_library('jamesdsp',
   include_directories: jd_inc,
   c_args: jd_args,
   override_options: ['warning_level=0', 'b_ndebug=true'],
-  dependencies: [threads, libm],
+  dependencies: [threads, libm, libdl],
 )
 
 # Sums may be reordered, which is what lets the resampler of the drift buffer
 # use vector instructions. Not -ffast-math: the engine tests for NaN.
 cxx = meson.get_compiler('cpp')
-engine_args = ['-O3'] + cxx.get_supported_arguments(
+engine_args = ['-O3', '-DJD_SYNC_TAIL'] + cxx.get_supported_arguments(
   '-fno-math-errno', '-fassociative-math', '-fno-signed-zeros', '-fno-trapping-math')
 
 engine_inc = include_directories('src')
 engine_lib = static_library('jdsp_engine',
   'src/DriftBuffer.cpp',
   'src/Engine.cpp',
+  'src/Direct.cpp',
+  'src/Plugin.cpp',
   'src/Enhance.cpp',
   'src/Json.cpp',
   'src/ParametricEq.cpp',
   'src/Settings.cpp',
-  include_directories: [engine_inc, jd_inc],
+  include_directories: [engine_inc, jd_inc, include_directories('vendor')],
   cpp_args: engine_args,
   link_with: jamesdsp_lib,
-  dependencies: [threads, libm],
+  dependencies: [threads, libm, libdl],
 )
 engine_dep = declare_dependency(
   link_with: engine_lib,
   include_directories: engine_inc,
-  dependencies: [threads, libm],
+  dependencies: [threads, libm, libdl],
 )
 
 assets_dir = meson.project_source_root() / 'data/assets'

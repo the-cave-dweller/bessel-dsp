@@ -1,4 +1,5 @@
 #include "Program.h"
+#include "Studio.h"
 #include "Benchmark.h"
 #include "Core.h"
 #include "Files.h"
@@ -104,6 +105,10 @@ int localOptions(GApplication*, GVariantDict* options, gpointer)
 
 bool sideProcess(int argc, char** argv, int& status)
 {
+    if (argc == 2 && (!std::strcmp(argv[1],"--studio-bench") || !std::strcmp(argv[1],"--studio-curve"))) {
+        status=studio::worker(!std::strcmp(argv[1],"--studio-bench"));
+        return true;
+    }
     if (argc > 1 && !std::strcmp(argv[1], "--guardian")) {
         status = audio::guardianMain();
         return true;

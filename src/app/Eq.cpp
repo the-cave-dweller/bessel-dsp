@@ -109,14 +109,20 @@ Apo fromApo(const std::string& text)
         if (w.empty())
             continue;
         const std::string first = upper(w[0]);
+        if (first.front()=='#') continue;
         if (first == "PREAMP:" && w.size() >= 2) {
             double v = 0;
-            if (jdsp::parseNumber(w[1], v))
+            if (jdsp::parseNumber(w[1], v)) {
+                out.hasPreamp=true;
                 out.preamp = std::clamp(v, -30.0, 0.0);
+                if (out.preamp!=v) ++out.commands;
+            } else ++out.commands;
             continue;
         }
-        if (first.rfind("FILTER", 0) != 0)
+        if (first.rfind("FILTER", 0) != 0) {
+            if (line.find(':')!=std::string::npos) ++out.commands;
             continue;
+        }
         // "Filter 1: ON PK Fc 100 Hz Gain -2 dB Q 1.4", the number is optional.
         size_t i = 1;
         if (first.back() != ':') {
@@ -124,12 +130,16 @@ Apo fromApo(const std::string& text)
                 continue;
             i++;
         }
-        if (i >= w.size() || upper(w[i]) != "ON")
-            continue;
+        if (i < w.size() && upper(w[i])=="OFF") { ++out.disabled; continue; }
+        if (i >= w.size() || upper(w[i]) != "ON") { ++out.skipped; continue; }
         i++;
         Band b;
         b.q = 0.7071;
-        bool type = false, freq = false, gain = false;
+        const std::string kind = i < w.size() ? upper(w[i]) : "";
+        double slope=0;
+        if ((kind=="LS" || kind=="HS" || kind=="LSC" || kind=="HSC") && i+2<w.size() && upper(w[i+2])=="DB")
+            jdsp::parseNumber(w[i+1],slope);
+        bool type = false, freq = false, gain = false, explicitQ = false;
         if (i < w.size()) {
             auto it = kinds.find(upper(w[i]));
             if (it != kinds.end()) {
@@ -145,9 +155,21 @@ Apo fromApo(const std::string& text)
                 continue;
             if (key == "FC") { b.freq = v; freq = true; }
             else if (key == "GAIN") { b.gain = v; gain = true; }
-            else if (key == "Q") b.q = v;
+            else if (key == "Q") { b.q = v; explicitQ = true; }
         }
-        if (type && freq && gain && b.freq > 0 && b.q > 0 && std::isfinite(b.gain))
+        // APO LS/HS use the corner, LSC/HSC the midpoint.
+        if (b.type && !explicitQ) {
+            const double a=std::pow(10.,b.gain/40.);
+            const double s=slope>0?slope/12.:0.9;
+            b.q=1/std::sqrt(2+(a+1/a)*(1/s-1));
+        }
+        if ((explicitQ || slope>0) && b.q > 0 && (kind == "LS" || kind == "HS")) {
+            ++out.converted;
+            const double a = std::pow(10., b.gain/40.);
+            const double invSlope = 1 + (1/(b.q*b.q)-2)/(a+1/a);
+            b.freq *= std::pow(10., (kind == "LS" ? 1 : -1)*std::abs(b.gain)*invSlope/80.);
+        }
+        if (type && freq && gain && std::isfinite(b.freq) && b.freq > 0 && b.q > 0 && std::isfinite(b.q) && std::isfinite(b.gain))
             out.bands.push_back(b);
         else
             out.skipped++;
@@ -243,13 +265,13 @@ std::vector<double> nodesCurve(const std::vector<Node>& n, const std::vector<dou
     return out;
 }
 
-std::vector<double> parametricCurve(const std::vector<Band>& bands, double preamp, const std::vector<double>& at)
+std::vector<double> parametricCurve(const std::vector<Band>& bands, double preamp, const std::vector<double>& at, double fs)
 {
     std::vector<double> out(at.size(), preamp);
     for (const Band& b : bands) {
         const jdsp::ParametricBand band = {b.freq, b.gain, b.q, b.type};
         for (size_t j = 0; j < at.size(); j++)
-            out[j] += jdsp::bandResponseDb(band, at[j]);
+            out[j] += jdsp::bandResponseDb(band, at[j], fs);
     }
     return out;
 }

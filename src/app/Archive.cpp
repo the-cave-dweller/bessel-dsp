@@ -36,7 +36,8 @@ const std::vector<Group>& groups()
         // Not in the Android app, which keeps any dsp_*.xml of a preset and never reads this one.
         {"dsp_x_enhance", {"magma_enable", "magma_mode", "magma_freq", "magma_gain", "clarity_enable", "clarity_mode", "clarity_gain",
                            "horizon_enable", "horizon_width", "horizon_center", "horizon_depth", "cove_enable", "cove_level"}},
-        {"dsp_x_desktop", {"reverb_custom", "crossfeed_custom"}},
+        {"dsp_x_desktop", {"reverb_custom", "crossfeed_custom", "peq_engine", "ear_enable", "ear_left",
+                           "ear_right", "studio_trim", "speaker_layout", "sub_cutoff"}},
     };
     return all;
 }
@@ -334,6 +335,7 @@ app::Values presetDefaults()
 {
     app::Values values;
     for (const std::string& k : presetKeys()) values[k] = app::dspDefaults().at(k);
+    values["peq_engine"]="legacy";
     return values;
 }
 
@@ -540,7 +542,7 @@ Error applyPreset(const std::string& bytes, const std::string& libraryRoot, app:
     return Error::None;
 }
 
-std::string makeBackup(const app::Values& values, const std::string& libraryRoot)
+std::string makeBackup(const app::Values& values, const std::string& libraryRoot, const std::vector<Entry>& profiles)
 {
     std::vector<Entry> entries;
     for (const Group& g : groups()) entries.push_back({std::string("shared_prefs/") + g.file + ".xml", toXml(g.keys, values)});
@@ -552,15 +554,17 @@ std::string makeBackup(const app::Values& values, const std::string& libraryRoot
                 entries.push_back({join(library.folder, name), std::move(data)});
         }
     }
+    for (const auto& profile : profiles)
+        entries.push_back({"BesselProfiles/"+profile.name,profile.data});
     entries.push_back({"metadata", describe({{"min_version_code", "26"}, {"flavor", "linux"}, {"is_backup", "true"},
-                                             {"has_device_profiles", "false"}})});
+                                             {"has_device_profiles", profiles.empty()?"false":"true"}})});
     std::string tar = pack(entries);
     entries.clear(); // libraries can be large and this is a phone
     entries.shrink_to_fit();
     return gzip(tar);
 }
 
-Error restoreBackup(const std::string& bytes, const std::string& libraryRoot, bool clean, app::Values& values, int* count)
+Error restoreBackup(const std::string& bytes, const std::string& libraryRoot, bool clean, app::Values& values, int* count, std::vector<Entry>* profiles)
 {
     if (count) *count = 0;
     std::vector<Entry> files;
@@ -570,6 +574,17 @@ Error restoreBackup(const std::string& bytes, const std::string& libraryRoot, bo
         if (!unpack(isGzip(bytes) ? tar : bytes, files)) return Error::NotBackup;
     }
     if (metadata(files)["is_backup"] != "true") return Error::NotBackup;
+
+    if (profiles) {
+        profiles->clear();
+        for (const auto& e:files) if (e.name.rfind("BesselProfiles/",0)==0) {
+            const auto name=e.name.substr(15);
+            if (!endsWith(name,".conf") || name.empty() || name!=safeName(name) ||
+                name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-_")!=std::string::npos ||
+                name.size()>120 || e.data.find('\0')!=std::string::npos) return Error::Corrupt;
+            profiles->push_back({name,e.data});
+        }
+    }
 
     // The settings are read first: a damaged backup must not cost the libraries.
     app::Values read = presetDefaults();

@@ -166,7 +166,9 @@ void SettingsBridge::deleteProfiles()
 // --------------------------------------------------------------- backup
 void SettingsBridge::backup()
 {
-    ui_->saveFile(QString::fromStdString(archive::backupName()), QByteArray::fromStdString(app::core().makeBackup()),
+    auto data=app::core().makeBackup();
+    if (data.empty()) { ui_->inform(text("backup_create"),text("x_studio_backup_failed")); return; }
+    ui_->saveFile(QString::fromStdString(archive::backupName()), QByteArray::fromStdString(data),
                   std::function<void(bool)>([this](bool saved) {
                       if (saved)
                           ui_->toast(text("x_backup_saved"));

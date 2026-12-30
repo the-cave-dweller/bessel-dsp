@@ -14,6 +14,7 @@ Item {
     property string title
     property string argument        // what follows the colon in the name of the screen
     property int navId: 0           // set by nav
+    property int side: 0
     property bool main: false       // the first page: no way back, the title in the centre
     default property alias content: column.data
     property alias body: body.data
@@ -100,7 +101,7 @@ Item {
         id: flickable
         anchors.top: header.bottom
         anchors.bottom: footer.top
-        width: parent.width
+        width: parent.width - root.side
         visible: column.children.length > 0
         contentHeight: column.height + 26
         boundsBehavior: Flickable.StopAtBounds
@@ -119,7 +120,8 @@ Item {
         id: body
         anchors.top: header.bottom
         anchors.bottom: footer.top
-        width: parent.width
+        anchors.right: parent.right
+        width: root.side || parent.width
         visible: children.length > 0
     }
     Item {

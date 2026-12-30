@@ -41,6 +41,7 @@ void onKey(GtkWidget* widget, std::function<bool(guint key, GdkModifierType stat
 void later(Fn fn, unsigned milliseconds = 0);
 
 // --------------------------------------------------------------- pieces
+GtkWidget* withStudio(GtkWidget* scroll);
 GtkWidget* icon(const char* name, int size = 24);
 void setIcon(GtkWidget* image, const char* name);
 GtkWidget* iconButton(const char* icon, const std::string& tooltip, Fn fn);

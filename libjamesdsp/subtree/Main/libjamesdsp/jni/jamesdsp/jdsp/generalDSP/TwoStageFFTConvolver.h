@@ -2,7 +2,9 @@
 #define _FFTCONVOLVER_TWOSTAGEFFTCONVOLVER_H
 
 #include "../Effects/eel2/numericSys/FFTConvolver.h"
+#if !defined(JD_SYNC_TAIL)
 #define THREAD
+#endif
 #ifdef THREAD
 #include "../Effects/eel2/cpthread.h"
 enum pt_state

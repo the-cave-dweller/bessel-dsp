@@ -4,6 +4,8 @@ import QtQuick
 import QtQuick.Controls.Material
 
 AppPage {
+    id: screen
+    side: width>=850 ? 376 : 0
     title: "BesselDSP"
     main: true
 
@@ -19,5 +21,14 @@ AppPage {
     DeviceCard {}
     EffectCards {}
 
-    footer: BottomBar { width: parent.width }
+    body: Loader {
+        width: parent.width
+        active: screen.side>0
+        sourceComponent: StudioPanel { wide: true }
+    }
+    footer: Column {
+        width: parent.width
+        Loader { width: parent.width; active: !screen.side; sourceComponent: StudioPanel {} }
+        BottomBar { width: parent.width }
+    }
 }

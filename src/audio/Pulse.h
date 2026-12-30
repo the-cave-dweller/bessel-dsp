@@ -23,6 +23,7 @@
 #include "Codecs.h"
 #include "DriftBuffer.h"
 #include "Engine.h"
+#include "Speakers.h"
 #include "Guardian.h"
 #include <atomic>
 #include <functional>
@@ -75,6 +76,8 @@ struct Options {
     std::vector<std::string> excluded; // application ids
     bool onlyListed = false;           // the list names the only applications processed
     bool events = false;               // notification and interface sounds too
+    std::string layout = "stereo";
+    double subCutoff = 80;
     int latency = 1;                   // 0 short, 1 balanced, 2 long: fewer wake-ups
     double idleSeconds = 5;            // pause after this long with nothing playing; 0 never pauses
     bool keepVolume = true;            // the virtual sink stays at 100 %
@@ -126,6 +129,7 @@ private:
         uint32_t index = PA_INVALID_INDEX, module = PA_INVALID_INDEX;
         std::string name, description, monitor, port, portDescription, kind;
         unsigned rate = 0, channels = 0;
+        pa_channel_map map{};
         bool hardware = false, loud = true;
     };
     struct Input {
@@ -215,6 +219,7 @@ private:
     double lastCreate_ = 0;
 
     jdsp::DriftBuffer buffer_;
+    Speakers speakers_;
     std::vector<float> work_, zeros_;
     unsigned rate_ = 0, block_ = 0, fragment_ = 0, request_ = 0;
     uint64_t silent_ = 0;   // frames of silence going in

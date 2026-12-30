@@ -219,7 +219,7 @@ void CurveView::updatePolish()
         std::vector<eq::Band> bands;
         for (size_t i = 0; i < freqs_.size(); i++)
             bands.push_back({freqs_[i], gains_[i], qs_[i], types_[i]});
-        response_ = eq::parametricCurve(bands, preamp_, at_);
+        response_ = eq::parametricCurve(bands, preamp_, at_, app::core().dsp.get("peq_engine")=="legacy"?48000:jdsp::processingRate(app::core().status().rate));
         fit(response_);
     }
     if (response_.size() != at_.size())

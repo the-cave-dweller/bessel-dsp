@@ -35,6 +35,12 @@ public:
     void stop();
 
     Store dsp, app;
+    const std::string& pluginPath() const { return pluginPath_; }
+    bool setPlugin(const std::string& path) {
+        if (!engine_.setPlugin(path)) return false;
+        pluginPath_=path;
+        return true;
+    }
 
     audio::Status status() { return service_.status(); }
     std::vector<audio::App> apps() { return service_.apps(); }
@@ -103,6 +109,7 @@ private:
     static gboolean deliver(void* data);
 
     std::string library_;
+    std::string pluginPath_;
     jdsp::Engine engine_;
     audio::Service service_;
     bool started_ = false;

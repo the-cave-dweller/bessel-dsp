@@ -1,4 +1,5 @@
 #include "Curves.h"
+#include "Core.h"
 #include "Engine.h"
 #include <algorithm>
 
@@ -88,7 +89,7 @@ Surface* parametricSurface(int height)
 void showParametric(Surface* surface, std::vector<eq::Band> bands, double preamp)
 {
     std::sort(bands.begin(), bands.end(), [](const eq::Band& a, const eq::Band& b) { return a.freq < b.freq; });
-    const std::vector<double> curve = eq::parametricCurve(bands, preamp, surface->at());
+    const std::vector<double> curve = eq::parametricCurve(bands, preamp, surface->at(), app::core().dsp.get("peq_engine")=="legacy"?48000:jdsp::processingRate(app::core().status().rate));
     surface->fit(curve, 15);
     if (bands.empty()) {
         surface->set(kNoFreqs, kNoGains, curve);

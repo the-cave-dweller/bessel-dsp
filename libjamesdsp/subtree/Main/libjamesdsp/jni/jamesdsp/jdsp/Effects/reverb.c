@@ -86,7 +86,7 @@ static inline float delay_step(sf_rv_delay_st *delay, float v)
 
     float out = delay->buf[delay->pos];
     delay->buf[delay->pos] = v;
-    delay->pos = (delay->pos + 1) % delay->size;
+    if (++delay->pos >= delay->size) delay->pos = 0;
     return out;
 }
 
@@ -411,7 +411,7 @@ static inline float allpass_step(sf_rv_allpass_st *allpass, float v)
     v += allpass->feedback * allpass->buf[allpass->pos];
     float out = allpass->decay * allpass->buf[allpass->pos] - allpass->feedback * v;
     allpass->buf[allpass->pos] = v;
-    allpass->pos = (allpass->pos + 1) % allpass->size;
+    if (++allpass->pos >= allpass->size) allpass->pos = 0;
     return out;
 }
 
@@ -441,8 +441,8 @@ static inline float allpass2_step(sf_rv_allpass2_st *allpass2, float v)
     allpass2->buf2[allpass2->pos2] = allpass2->decay1 * allpass2->buf1[allpass2->pos1] -
                                      v * allpass2->feedback1;
     allpass2->buf1[allpass2->pos1] = v;
-    allpass2->pos1 = (allpass2->pos1 + 1) % allpass2->size1;
-    allpass2->pos2 = (allpass2->pos2 + 1) % allpass2->size2;
+    if (++allpass2->pos1 >= allpass2->size1) allpass2->pos1 = 0;
+    if (++allpass2->pos2 >= allpass2->size2) allpass2->pos2 = 0;
     return out;
 }
 
@@ -521,10 +521,10 @@ static inline float allpass3_step(sf_rv_allpass3_st *allpass3, float v, float mo
     v += allpass3->feedback1 * tmp;
     allpass3->buf2[allpass3->pos2] = allpass3->decay1 * tmp - allpass3->feedback1 * v;
     allpass3->buf1[allpass3->wpos1] = v;
-    allpass3->wpos1 = (allpass3->wpos1 + 1) % allpass3->size1;
-    allpass3->rpos1 = (allpass3->rpos1 + 1) % allpass3->size1;
-    allpass3->pos2 = (allpass3->pos2 + 1) % allpass3->size2;
-    allpass3->pos3 = (allpass3->pos3 + 1) % allpass3->size3;
+    if (++allpass3->wpos1 >= allpass3->size1) allpass3->wpos1 = 0;
+    if (++allpass3->rpos1 >= allpass3->size1) allpass3->rpos1 = 0;
+    if (++allpass3->pos2 >= allpass3->size2) allpass3->pos2 = 0;
+    if (++allpass3->pos3 >= allpass3->size3) allpass3->pos3 = 0;
     return out;
 }
 
@@ -598,10 +598,10 @@ static inline float allpassm_step(sf_rv_allpassm_st *allpassm, float v, float mo
     if (rpos2 < 0)
         rpos2 += allpassm->size;
     allpassm->z1 = allpassm->buf[rpos2] + mfrac * (allpassm->buf[rpos1] - allpassm->z1);
-    allpassm->rpos = (allpassm->rpos + 1) % allpassm->size;
+    if (++allpassm->rpos >= allpassm->size) allpassm->rpos = 0;
     allpassm->buf[allpassm->wpos] = v + allpassm->z1 * mfeedback;
     v = allpassm->decay * allpassm->z1 - allpassm->buf[allpassm->wpos] * mfeedback;
-    allpassm->wpos = (allpassm->wpos + 1) % allpassm->size;
+    if (++allpassm->wpos >= allpassm->size) allpassm->wpos = 0;
     return v;
 }
 
@@ -619,7 +619,7 @@ static inline float comb_step(sf_rv_comb_st *comb, float v, float feedback)
 {
     v = comb->buf[comb->pos] * feedback + v;
     comb->buf[comb->pos] = v;
-    comb->pos = (comb->pos + 1) % comb->size;
+    if (++comb->pos >= comb->size) comb->pos = 0;
     return v;
 }
 

@@ -46,6 +46,9 @@ def collect(source, out, version, tag):
         "Install one package for your system.", "",
         "| Linux | CPU | libadwaita | Qt Quick |", "| --- | --- | --- | --- |",
     ]
+    changes = ROOT / "docs" / "releases" / f"{version}.md"
+    if changes.is_file():
+        notes = [changes.read_text(encoding="utf-8").strip(), "", "## Downloads / Descargas", ""] + notes
     installer = ROOT/"tools/install.sh"
     shutil.copyfile(installer, out/"install.sh")
     for system, distro, cpu in TARGETS:

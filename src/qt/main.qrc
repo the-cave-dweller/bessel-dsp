@@ -3,6 +3,7 @@
     <file>qml/ActionRow.qml</file>
     <file>qml/AppMenu.qml</file>
     <file>qml/AppPage.qml</file>
+    <file>qml/StudioPanel.qml</file>
     <file>qml/AppSlider.qml</file>
     <file>qml/Bar.qml</file>
     <file>qml/BottomBar.qml</file>

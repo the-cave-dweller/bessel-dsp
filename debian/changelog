@@ -1,3 +1,11 @@
+bessel-dsp (0.2.0) unstable; urgency=medium
+
+  * Add automatic EQ, per-channel tuning and response analysis to GTK and Qt.
+  * Preserve legacy FIR settings and include device profiles in backups.
+  * Optimize long convolutions, add optional speaker routing and a VST3 insert.
+
+ -- the-cave-dweller <the-cave-dweller@users.noreply.github.com>  Wed, 30 Dec 2026 17:55:00 -0600
+
 bessel-dsp (0.1.1) unstable; urgency=medium
 
   * Remember Bluetooth codec preferences by device in both interfaces.

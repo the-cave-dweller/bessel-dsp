@@ -22,3 +22,13 @@ test('correction', correction_test)
 # a PulseAudio of its own when there is one installed.
 pulse_test = executable('pulse_test', 'pulse_test.cpp', dependencies: audio_dep)
 test('codecs', executable('codecs_test', 'codecs_test.cpp', dependencies: audio_dep))
+
+if get_option('app')
+  studio_test = executable('studio_test', 'studio_test.cpp', dependencies: app_dep)
+  if host_machine.cpu_family() in ['x86_64','aarch64']
+    vst_fixture = shared_module('Half','vst_fixture.cpp', include_directories: include_directories('../engine/vendor'))
+    test('studio',studio_test,args: [vst_fixture])
+  else
+    test('studio',studio_test)
+  endif
+endif

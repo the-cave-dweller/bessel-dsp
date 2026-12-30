@@ -215,6 +215,8 @@ bool Engine::rebuild(double sampleRate, unsigned blockFrames, bool force)
     if (!force && dsp_ && sampleRate == sampleRate_ && blockFrames == blockFrames_)
         return true;
 
+    // Prepare crossfade storage before competing with the playback thread.
+    std::vector<float> dry(2 * std::max<size_t>(blockFrames, size_t(sampleRate / 50) + 1));
     auto* fresh = static_cast<JamesDSPLib*>(std::calloc(1, sizeof(JamesDSPLib)));
     if (!fresh)
         return false;
@@ -232,11 +234,36 @@ bool Engine::rebuild(double sampleRate, unsigned blockFrames, bool force)
         std::swap(enhancer_, enhancer);
         sampleRate_ = sampleRate;
         blockFrames_ = blockFrames;
-        dry_.assign((size_t)blockFrames * 2, 0.0f);
+        callbackRate_.store(static_cast<unsigned>(sampleRate), std::memory_order_relaxed);
+        dry_.swap(dry);
         fade_ = 0.0f;
     }
     signatures_.clear();
     applyAll(last_, true);
+    if (!pluginPath_.empty()) installPlugin(pluginPath_);
+    return true;
+}
+
+bool Engine::setPlugin(const std::string& path)
+{
+    std::lock_guard<std::mutex> c(control_);
+    if (!installPlugin(path)) return false;
+    pluginPath_=path;
+    return true;
+}
+bool Engine::installPlugin(const std::string& path)
+{
+    std::unique_ptr<Plugin> next;
+    if (!path.empty()) {
+        next=std::make_unique<Plugin>();
+        if (!next->load(path,dsp_?dsp_->fs:48000,std::max(2048u,blockFrames_*6))) return false;
+    }
+    ControlLock a(*this);
+    plugin_.swap(next);
+    if (dsp_) {
+        dsp_->plugin=plugin_.get();
+        dsp_->pluginProcess=plugin_?Plugin::process:nullptr;
+    }
     return true;
 }
 
@@ -344,15 +371,23 @@ void Engine::applyAll(const Settings& s, bool force)
     }
 
     if (changed("arbitrary", join(s, {"geq_enable", "geq_nodes", "peq_enable", "peq_bands",
-                                      "peq_preamp"}), force)) {
+                                      "peq_preamp","peq_engine","ear_enable","ear_left","ear_right","studio_trim"}), force)) {
+        const EqPlan plan(s, blockFrames_, dsp_->fs);
         std::string curve = combineEqualizers(s.flag("geq_enable", false), s.text("geq_nodes"),
-                                              s.flag("peq_enable", false), s.text("peq_bands"),
-                                              s.number("peq_preamp", 0));
+                                              !plan.direct && s.flag("peq_enable", false), s.text("peq_bands"),
+                                              s.number("peq_preamp", 0), s.text("peq_engine")=="legacy"?48000:dsp_->fs);
+        const bool changedCurve=changed("fir_curve",curve,force);
+        Direct prepared;
+        prepared.update(plan,dsp_->fs,true);
         ControlLock a(*this);
-        if (!curve.empty()) {
+        const bool active=prepared.transition(direct_,force);
+        std::swap(prepared,direct_);
+        dsp_->eqContext = &direct_;
+        dsp_->eqProcess = active ? Direct::process : nullptr;
+        if (changedCurve && !curve.empty()) {
             ArbitraryResponseEqualizerStringParser(dsp_, &curve[0]);
             ArbitraryResponseEqualizerEnable(dsp_, 1);
-        } else {
+        } else if (changedCurve) {
             ArbitraryResponseEqualizerDisable(dsp_);
         }
     }
@@ -549,13 +584,17 @@ void Engine::process(float* samples, unsigned frames)
     // An overloaded audio thread takes the lock again as soon as it leaves it,
     // so waiting settings go first: otherwise the effect that overloads the
     // computer could not even be turned off.
-    std::unique_lock<std::mutex> lock(audio_, std::defer_lock);
+    std::unique_lock<std::timed_mutex> lock(audio_, std::defer_lock);
     if (waiting_ > 0 || !lock.try_lock()) {
-        double rate = sampleRate_ > 0 ? sampleRate_ : 48000.0;
-        auto until = std::chrono::steady_clock::now()
-                   + std::chrono::microseconds((long long)(0.4e6 * frames / rate));
-        while ((waiting_ > 0 || !lock.try_lock()) && std::chrono::steady_clock::now() < until)
-            std::this_thread::yield();
+        using namespace std::chrono;
+        const double rate = callbackRate_.load(std::memory_order_relaxed);
+        const auto until = steady_clock::now() + microseconds(static_cast<long long>(0.4e6 * frames / rate));
+        // Yield priority to a queued control update. Once the update holds
+        // the mutex, sleep on the mutex instead of spinning on the CPU.
+        while (waiting_ > 0 && steady_clock::now() < until)
+            std::this_thread::sleep_until(std::min(until, steady_clock::now() + microseconds(40)));
+        if (waiting_ == 0)
+            (void)lock.try_lock_until(until);
     }
     if (!lock.owns_lock() || !dsp_) {
         // Decay from the last sample instead of cutting: no click.

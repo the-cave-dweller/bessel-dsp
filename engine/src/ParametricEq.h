@@ -13,10 +13,12 @@ struct ParametricBand {
 };
 
 std::vector<ParametricBand> parseParametricBands(const std::string& text); // "PEQ: f gain q type; ..."
+struct Coeff { double b0=1,b1=0,b2=0,a1=0,a2=0; };
+Coeff design(const ParametricBand&, double fs);
 double bandResponseDb(const ParametricBand& band, double frequency, double sampleRate = 48000.0);
 
 // Returns the "GraphicEQ: ..." string for the engine, or empty when nothing is active.
 std::string combineEqualizers(bool graphicOn, const std::string& graphic,
-                              bool parametricOn, const std::string& parametric, double preampDb);
+                              bool parametricOn, const std::string& parametric, double preampDb, double sampleRate = 48000);
 
 } // namespace jdsp

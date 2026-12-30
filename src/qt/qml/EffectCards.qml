@@ -6,12 +6,31 @@ Column {
     id: root
 
     width: parent ? parent.width : implicitWidth
-    spacing: 14
+    spacing: prefs.studio_compact ? 5 : 14
+    readonly property string effectSearch: search.text.trim().toLocaleLowerCase()
+    Row {
+        width: parent.width
+        spacing: 8
+        TextField {
+            id: search
+            width: parent.width - compact.width - parent.spacing
+            placeholderText: T.x_studio_search
+            selectByMouse: true
+        }
+        Button {
+            id: compact
+            checkable: true
+            checked: prefs.studio_compact
+            text: T.x_studio_compact
+            onClicked: prefs.studio_compact=checked
+        }
+    }
 
     Card {
         title: T.output_control_header
         name: "volume_up"
         Rows {
+            SliderRow { key: "studio_trim"; title: T.x_studio_trim; from: -60; to: 0; unit: "dB"; digits: 1 }
             SliderRow { key: "limiter_threshold"; title: T.output_limiter_threshold; from: -60; to: -0.1; unit: "dB" }
             SliderRow { key: "limiter_release"; title: T.output_limiter_release; from: 1.5; to: 500; unit: "ms" }
             SliderRow { key: "output_postgain"; title: T.output_control_postgain; from: -15; to: 15; unit: "dB" }
@@ -110,7 +129,19 @@ Column {
         name: "equalizer"
         key: "peq_enable"
         Rows {
+            ListRow { key: "peq_engine"; title: T.x_studio_engine; values: ["legacy","classic","auto","direct"]
+                names: ["FIR 0.1.1",T.x_studio_classic,T.x_studio_auto,T.x_studio_direct] }
             EqualizerPreview { title: T.peq_bands; key: "peq_bands"; route: "parametric" }
+        }
+    }
+    Card {
+        title: T.x_studio_ear
+        name: "headphones"
+        key: "ear_enable"
+        Rows {
+            ActionRow { title: T.x_studio_left; arrow: true; onActivated: app.earEditor("ear_left",title) }
+            ActionRow { title: T.x_studio_right; arrow: true; onActivated: app.earEditor("ear_right",title) }
+            ActionRow { title: T.x_studio_earhint }
         }
     }
     Card {
@@ -255,6 +286,15 @@ Column {
                         T.reverb_preset_long_reverb2]
                 values: [0, 1, 2, 4, 5, 7, 8, 9, 11, 15, 16, 17, 18]
             }
+        }
+    }
+    Card {
+        title: T.x_studio_speaker
+        name: "speaker"
+        Rows {
+            ListRow { key: "speaker_layout"; title: T.x_studio_layout; values: ["stereo","2.1","5.1"]; names: ["2.0","2.1","5.1"] }
+            SliderRow { key: "sub_cutoff"; title: T.x_studio_sub; from: 40; to: 180; digits: 0; unit: "Hz" }
+            ActionRow { title: T.x_studio_fallback }
         }
     }
 }

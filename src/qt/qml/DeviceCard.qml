@@ -21,6 +21,7 @@ Rectangle {
         name: status.outputIcon
         onActivated: prefs.profiles ? settings.profileMenu() : nav.open("settings:audio")
         Label {
+            horizontalAlignment: Text.AlignRight
             text: status.load
             visible: text
             opacity: 0.7

@@ -1,6 +1,8 @@
 // `app`: what the screens need from the program itself.
 #pragma once
 #include "Watch.h"
+#include "Studio.h"
+#include <QVariantMap>
 #include <QObject>
 #include <QVariantList>
 #include <gio/gio.h>
@@ -34,6 +36,10 @@ public:
     Q_INVOKABLE double typed(const QString& text) const;
     Q_INVOKABLE QString stem(const QString& file) const; // "DDC/a.vdc" → "a"
 
+    Q_INVOKABLE QVariantMap studioPlot(bool draw) const;
+    Q_INVOKABLE QString studioSummary(const QString& key) const;
+    Q_INVOKABLE void studioAction(const QString& action);
+    Q_INVOKABLE void earEditor(const QString& key,const QString& title);
     Q_INVOKABLE void revert(); // every effect to its default
     Q_INVOKABLE void restartAudio();
     Q_INVOKABLE void quit();
@@ -41,6 +47,7 @@ public:
     Q_INVOKABLE void openFolder(const QString& path);
 
 Q_SIGNALS:
+    void studioChanged();
     void languageChanged();
     void visibleChanged();
     void editingChanged();
@@ -54,5 +61,9 @@ private:
     Ui* ui_;
     std::string language_;
     bool visible_ = false, editing_ = false;
+    studio::Plot plot_;
+    unsigned revision_=0;
+    bool measuring_=false;
+    int mode_=0;
     Watches watches_;
 };

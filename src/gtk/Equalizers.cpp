@@ -653,17 +653,13 @@ private:
         if (s.rfind("\xEF\xBB\xBF", 0) == 0) // the mark Windows editors put first
             s.erase(0, 3);
         const eq::Apo r = eq::fromApo(s);
-        if (r.bands.empty()) {
+        if (r.bands.empty() && !r.hasPreamp) {
             inform(t("peq_import"), t("peq_import_error"));
             return;
         }
-        take(r);
-        const std::string message = tf("peq_import_success", {std::to_string(r.bands.size())});
-        // A toast has a single line, which a phone cuts short.
-        if (r.skipped)
-            inform(message, tf("x_filters_skipped", {std::to_string(r.skipped)}));
-        else
-            toast(message);
+        const auto report=tf("x_studio_apo",{std::to_string(r.bands.size()),std::to_string(r.converted),
+            std::to_string(r.disabled),std::to_string(r.skipped),std::to_string(r.commands),app::formatNumber(r.preamp,2)});
+        confirm(t("peq_import"),report,alive([this,r]{take(r);}),t("peq_import"));
     }
 
     std::shared_ptr<Field> preamp_;

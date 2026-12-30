@@ -16,7 +16,7 @@ std::vector<Band> parseParametric(const std::string& text); // "PEQ: f g q type;
 std::string formatParametric(const std::vector<Band>& bands);
 
 // The text of Equalizer APO, which AutoEq and most tools write.
-struct Apo { std::vector<Band> bands; double preamp = 0; int skipped = 0; };
+struct Apo { std::vector<Band> bands; double preamp = 0; int skipped = 0, disabled = 0, converted = 0, commands = 0; bool hasPreamp=false; };
 std::string toApo(const std::vector<Band>& bands, double preamp);
 Apo fromApo(const std::string& text);
 
@@ -28,7 +28,7 @@ std::string formatBands(const std::vector<double>& freqs, const std::vector<doub
 std::vector<double> pchip(const std::vector<double>& xs, const std::vector<double>& ys, const std::vector<double>& at);
 std::vector<double> bandsQuick(const std::vector<double>& freqs, const std::vector<double>& gains, const std::vector<double>& at);
 std::vector<double> nodesCurve(const std::vector<Node>& sorted, const std::vector<double>& at);
-std::vector<double> parametricCurve(const std::vector<Band>& bands, double preamp, const std::vector<double>& at);
+std::vector<double> parametricCurve(const std::vector<Band>& bands, double preamp, const std::vector<double>& at, double fs = 48000);
 
 // The presets of the 15 band equalizer: text key and gains.
 const std::vector<std::pair<const char*, std::vector<double>>>& presets();

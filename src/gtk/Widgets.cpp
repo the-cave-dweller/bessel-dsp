@@ -1,4 +1,5 @@
 #include "Ui.h"
+#include "Studio.h"
 #include "Settings.h"
 #include <algorithm>
 #include <cmath>
@@ -473,6 +474,20 @@ GtkWidget* card(const CardSpec& spec)
     gtk_box_append(GTK_BOX(head), title);
     gtk_box_append(GTK_BOX(c), head);
     GtkWidget* body = rows(spec.body);
+    g_object_set_data_full(G_OBJECT(c),"effect-title",g_utf8_casefold(spec.title.c_str(),-1),g_free);
+    auto* mini=text("", "caption");
+    gtk_label_set_ellipsize(GTK_LABEL(mini),PANGO_ELLIPSIZE_MIDDLE);
+    gtk_label_set_max_width_chars(GTK_LABEL(mini),14);
+    gtk_box_append(GTK_BOX(head),mini);
+    const std::string effect=spec.enable ? spec.enable : (spec.title==t("x_studio_speaker")?"layout":"");
+    auto compact=[effect,mini,body] {
+        const bool small=prefs().flag("studio_compact");
+        gtk_widget_set_visible(body,!small);
+        gtk_widget_set_visible(mini,small);
+        if (small) gtk_label_set_text(GTK_LABEL(mini),studio::summary(effect).c_str());
+    };
+    prefs().bind(c,{"studio_compact"},compact);
+    dsp().bind(c,{},compact);
 
     if (!spec.enable) {
         addStyle(head, "quiet");

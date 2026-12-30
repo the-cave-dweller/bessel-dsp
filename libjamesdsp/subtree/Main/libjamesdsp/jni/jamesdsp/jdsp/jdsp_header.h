@@ -536,6 +536,10 @@ typedef struct dspsys
 	int liveprogEnabled;
 	LiveProg eel;
 	// Arbitrary magnitude response
+    void *plugin;
+    void (*pluginProcess)(void *, float *, float *, size_t);
+    void *eqContext;
+	void (*eqProcess)(void *, float *, float *, size_t);
 	int arbitraryMagEnabled, arbMagForceRefresh;
 	arbitraryMagnitude arbMag;
 	// Output limiter

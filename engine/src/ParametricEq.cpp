@@ -81,13 +81,23 @@ std::vector<ParametricBand> parseParametricBands(const std::string& text)
 }
 
 // Robert Bristow-Johnson's Audio EQ Cookbook.
-double bandResponseDb(const ParametricBand& band, double frequency, double fs)
+Coeff design(const ParametricBand& band, double fs)
 {
     const double A = std::pow(10.0, band.gain / 40.0);
     const double w0 = 2.0 * kPi * band.frequency / fs;
     const double c = std::cos(w0), alpha = std::sin(w0) / (2.0 * band.q);
     double b0, b1, b2, a0, a1, a2;
-    if (band.type == 0) {
+    if (band.type >= 3) {
+        a0 = 1+alpha; a1 = -2*c; a2 = 1-alpha;
+        switch (band.type) {
+        case 3: b0=b2=(1+c)/2; b1=-2*b0; break; // high pass
+        case 4: b0=b2=(1-c)/2; b1=2*b0; break; // low pass
+        case 5: b0=b2=1; b1=a1; break; // notch
+        case 6: b0=a2; b1=a1; b2=a0; break; // all pass
+        case 7: b0=alpha; b1=0; b2=-alpha; break; // band pass
+        default: return {};
+        }
+    } else if (band.type == 0) {
         b0 = 1 + alpha * A; b1 = -2 * c; b2 = 1 - alpha * A;
         a0 = 1 + alpha / A; a1 = -2 * c; a2 = 1 - alpha / A;
     } else {
@@ -100,6 +110,13 @@ double bandResponseDb(const ParametricBand& band, double frequency, double fs)
         a1 = -s * 2 * ((A - 1) + s * (A + 1) * c);
         a2 = (A + 1) + s * (A - 1) * c - k;
     }
+    return {b0/a0,b1/a0,b2/a0,a1/a0,a2/a0};
+}
+
+double bandResponseDb(const ParametricBand& band, double frequency, double fs)
+{
+    const auto [b0,b1,b2,a1,a2] = design(band,fs);
+    constexpr double a0 = 1;
     const double w = 2.0 * kPi * frequency / fs;
     const double c1 = std::cos(w), c2 = std::cos(2 * w), s1 = std::sin(w), s2 = std::sin(2 * w);
     const double nr = b0 + b1 * c1 + b2 * c2, ni = b1 * s1 + b2 * s2;
@@ -109,7 +126,7 @@ double bandResponseDb(const ParametricBand& band, double frequency, double fs)
 }
 
 std::string combineEqualizers(bool graphicOn, const std::string& graphic,
-                              bool parametricOn, const std::string& parametric, double preampDb)
+                              bool parametricOn, const std::string& parametric, double preampDb, double fs)
 {
     std::vector<Node> nodes;
     if (graphicOn) {
@@ -137,7 +154,7 @@ std::string combineEqualizers(bool graphicOn, const std::string& graphic,
         double f = 20.0 * std::pow(1000.0, i / (kPoints - 1.0));
         double gain = preampDb + interpolate(nodes, f);
         for (const auto& b : bands)
-            gain += bandResponseDb(b, f);
+            gain += bandResponseDb(b, f, fs);
         std::snprintf(item, sizeof item, "%.2f %.6f; ", f, gain);
         out += item;
     }

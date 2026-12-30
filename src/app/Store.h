@@ -66,6 +66,24 @@ private:
     void bindTo(GObject* owner, std::vector<std::string> keys, Fn fn);
     void notify(const std::vector<std::string>& keys);
     void touch();
+    void checkpoint(const std::string& key);
+    void clearHistory();
+    Values sound() const;
+    std::vector<Values> past_, future_;
+    Values other_;
+    bool replay_ = false, bankB_ = false;
+    std::string lastKey_;
+    gint64 edited_ = 0;
+public:
+    bool history(int direction);
+    bool selectBank(bool b);
+    const Values& alternate() const { return other_; }
+    void attenuateAlternate(double amount);
+    bool bankB() const { return bankB_; }
+    void copyBank() { other_ = sound(); }
+    bool canUndo() const { return !past_.empty(); }
+    bool canRedo() const { return !future_.empty(); }
+private:
     static void ownerGone(void* data, GObject* where);
     static gboolean onSettle(void* data);
     static gboolean onSave(void* data);
@@ -74,7 +92,7 @@ private:
     std::string path_;
     std::vector<Binding> bindings_;
     unsigned next_ = 1, settle_ = 0, save_ = 0;
-    bool dirty_ = false;
+    bool dirty_ = false, preserveOriginal_ = false;
 };
 
 } // namespace app

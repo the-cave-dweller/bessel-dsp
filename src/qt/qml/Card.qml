@@ -16,7 +16,9 @@ Rectangle {
     readonly property bool on: key === "" || dsp[key]
 
     // 0 closed, 1 open. Only a touch moves it: a page that opens is still.
-    property real opened: on ? 1 : 0
+    property string query: parent && parent.effectSearch !== undefined ? parent.effectSearch : ""
+    visible: !query || title.toLocaleLowerCase().includes(query)
+    property real opened: on && !prefs.studio_compact ? 1 : 0
     property bool animated: false
     Behavior on opened {
         enabled: root.animated
@@ -63,7 +65,7 @@ Rectangle {
                 id: label
                 anchors.left: icon.visible ? icon.right : parent.left
                 anchors.leftMargin: icon.visible ? 14 : 18
-                anchors.right: toggle.visible ? toggle.left : parent.right
+                anchors.right: summary.visible ? summary.left : toggle.visible ? toggle.left : parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.title
@@ -74,6 +76,21 @@ Rectangle {
                 font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.Wrap
+            }
+            Label {
+                id: summary
+                visible: prefs.studio_compact && root.on
+                anchors.right: toggle.visible ? toggle.left : parent.right
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth,root.width*0.29)
+                elide: Text.ElideMiddle
+                color: head.Material.foreground
+                font.pixelSize: 12
+                function update() { text = visible ? app.studioSummary(root.title===T.x_studio_speaker?"layout":root.key) : "" }
+                onVisibleChanged: update()
+                Component.onCompleted: update()
+                Connections { target: app; function onStudioChanged() { if (summary.visible) summary.update() } }
             }
             Toggle {
                 id: toggle
@@ -94,7 +111,7 @@ Rectangle {
         Loader {
             id: loader
             width: parent.width
-            active: root.on || root.opened > 0
+            active: root.opened > 0
             sourceComponent: root.body
         }
     }

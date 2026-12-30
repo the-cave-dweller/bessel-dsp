@@ -23,6 +23,8 @@ inline const Values& dspDefaults()
         {"eq_enable", "false"}, {"eq_filter_type", "0"}, {"eq_interpolation", "0"},
         {"eq_bands", "25.0;40.0;63.0;100.0;160.0;250.0;400.0;630.0;1000.0;1600.0;2500.0;4000.0;6300.0;10000.0;16000.0;"
                      "0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"},
+        {"peq_engine", "auto"}, {"ear_enable", "false"}, {"ear_left", ""}, {"ear_right", ""},
+        {"studio_trim", "0"}, {"speaker_layout", "stereo"}, {"sub_cutoff", "80"},
         {"peq_enable", "false"}, {"peq_bands", "PEQ: "}, {"peq_preamp", "0"},
         {"geq_enable", "false"}, {"geq_nodes", "GraphicEQ: "},
         {"ddc_enable", "false"}, {"ddc_file", ""},

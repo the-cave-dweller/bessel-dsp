@@ -53,7 +53,7 @@ void Status::meter()
     const audio::Meter m = app::core().meter();
     const double db = m.peak > 0 ? 20 * std::log10(static_cast<double>(m.peak)) : -99;
     level_ = std::clamp((db + 60) / 60, 0.0, 1.0);
-    load_ = QString::number(static_cast<double>(m.load) * 100, 'f', m.load < 0.1f ? 1 : 0) + QStringLiteral("\u00a0%");
+    load_ = QString::number(static_cast<double>(m.load) * 100, 'f', m.load < 0.1f ? 1 : 0) + QStringLiteral("\u00a0%\n") + (db<=-99 ? QStringLiteral("−∞") : QString::number(db,'f',1)) + QStringLiteral(" dBFS");
     Q_EMIT metered();
 }
 

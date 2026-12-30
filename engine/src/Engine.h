@@ -7,6 +7,8 @@
 // block and otherwise fades to silence for that block.
 #pragma once
 #include "Enhance.h"
+#include "Direct.h"
+#include "Plugin.h"
 #include "Settings.h"
 #include <atomic>
 #include <functional>
@@ -54,6 +56,7 @@ public:
     // Rebuilds the library if a filter diverged. Call it now and then from the
     // control thread.
     void recover();
+    bool setPlugin(const std::string& path);
     // In place, interleaved stereo.
     void process(float* samples, unsigned frames);
 
@@ -76,6 +79,10 @@ private:
 
     std::string root_;
     Listener listener_;
+    std::unique_ptr<Plugin> plugin_;
+    std::string pluginPath_;
+    bool installPlugin(const std::string& path);
+    Direct direct_;
     dspsys* dsp_ = nullptr;
     double sampleRate_ = 0;
     unsigned blockFrames_ = 0;
@@ -86,7 +93,8 @@ private:
         ~ControlLock() { e_.audio_.unlock(); }
         Engine& e_;
     };
-    std::mutex audio_;    // control side against process()
+    std::atomic<unsigned> callbackRate_{48000};
+    std::timed_mutex audio_;    // control side against process()
     std::atomic<int> waiting_{0};
     Settings last_;
     std::map<std::string, std::string> signatures_;

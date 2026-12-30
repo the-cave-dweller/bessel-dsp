@@ -344,7 +344,9 @@ void restore()
 void backupPage()
 {
     GtkWidget* create = row({t("backup_create"), t("x_backup_text"), "save", [] {
-        saveFile(archive::backupName(), core().makeBackup(), [](bool saved) {
+        auto data=core().makeBackup();
+        if (data.empty()) { inform(t("backup_create"),t("x_studio_backup_failed")); return; }
+        saveFile(archive::backupName(), data, [](bool saved) {
             if (saved)
                 toast(t("x_backup_saved"));
         });

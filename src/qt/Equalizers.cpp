@@ -108,7 +108,8 @@ QVariantMap Equalizers::fromApo(const QString& text) const
 {
     const eq::Apo r = eq::fromApo(text.toStdString());
     const bool good = text.trimmed().isEmpty() || !r.bands.empty() || text.contains(QLatin1String("preamp"), Qt::CaseInsensitive);
-    return {{"bands", listOf(r.bands)}, {"preamp", r.preamp}, {"skipped", r.skipped}, {"good", good}};
+    return {{"bands", listOf(r.bands)}, {"preamp", r.preamp}, {"skipped", r.skipped}, {"converted",r.converted},
+        {"disabled",r.disabled},{"commands",r.commands},{"hasPreamp",r.hasPreamp},{"good", good}};
 }
 
 QVariantMap Equalizers::readApo(const QString& path) const
@@ -120,7 +121,7 @@ QVariantMap Equalizers::readApo(const QString& path) const
     if (data.startsWith("\xEF\xBB\xBF")) // the mark Windows editors put first
         data.remove(0, 3);
     QVariantMap read = fromApo(QString::fromUtf8(data));
-    if (read.value("bands").toList().isEmpty())
+    if (read.value("bands").toList().isEmpty() && !read.value("hasPreamp").toBool())
         read.insert("error", QString::fromUtf8(i18n::t("peq_import_error")));
     return read;
 }

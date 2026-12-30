@@ -24,6 +24,17 @@ Las mismas pantallas en Qt, para Plasma Mobile y Plasma:
   <img src="docs/img/es/qt-equalizer.png" width="24%" alt="Ecualizador, interfaz Qt">
 </p>
 
+## Novedades de 0.2.0
+
+GTK y Qt incorporan búsqueda de efectos, controles compactos, bancos temporales A/B y una gráfica de respuesta.
+Pulsa **EQ** en el teléfono para abrirla. En el escritorio se muestra en el panel lateral.
+
+Los perfiles anteriores conservan **FIR 0.1.1**. Para probar los filtros directos, elige **Automático** en el
+ecualizador paramétrico. La primera edición guarda una copia del archivo anterior. Los respaldos completos
+incluyen los perfiles por dispositivo y su índice.
+
+[Mejoras, pruebas en el FLX1s y funciones experimentales](docs/releases/0.2.0.md#novedades-de-la-versión-020)
+
 ## Qué hace
 
 - **Todos los efectos de JamesDSP:** limitador, compresor de rango dinámico, refuerzo de bajo dinámico,
@@ -65,7 +76,7 @@ En [GitHub Releases](https://github.com/the-cave-dweller/bessel-dsp/releases/lat
 arquitectura e interfaz. Elige `bessel-dsp-gtk` para Phosh o GNOME (GTK 4 y libadwaita)
 o `bessel-dsp-qt` para Plasma Mobile o Plasma (Qt 6 Quick). Al cambiar de interfaz conservas tus ajustes.
 
-La versión 0.1.1 ofrece 14 paquetes individuales. Los cuatro archivos `dbgsym` adicionales son
+La versión 0.2.0 ofrece 14 paquetes individuales. Los cuatro archivos `dbgsym` adicionales son
 opcionales y sirven para depurar en Debian. Para verificar tus descargas, guarda `SHA256SUMS` en
 la misma carpeta y compara el resultado de `sha256sum` de cada archivo con el valor de la lista.
 
@@ -77,7 +88,7 @@ la misma carpeta y compara el resultado de `sha256sum` de cada archivo con el va
 | Arch Linux | `x86_64` | `sudo pacman -U ./bessel-dsp-gtk-*.pkg.tar.zst` |
 
 Para Qt, cambia `gtk` por `qt` en el comando. En Debian, descarga también `install.sh` y guárdalo
-junto al archivo `.deb` elegido. Por ejemplo, para Phosh en ARM64 usa `bessel-dsp-gtk_0.1.1_arm64.deb`.
+junto al archivo `.deb` elegido. Por ejemplo, para Phosh en ARM64 usa `bessel-dsp-gtk_0.2.0_arm64.deb`.
 También puedes instalarlo directamente con `sudo apt install ./bessel-dsp-gtk_*.deb`.
 Consulta las notas de cada distribución en [`packaging/`](packaging).
 
@@ -118,8 +129,8 @@ archivos `.vdc`, scripts) en `~/.local/share/bessel-dsp`.
 
 Probado en una computadora x86-64 con PipeWire, y por las compilaciones automáticas en arm64 y amd64
 (Debian, Alpine y Fedora en las dos, Arch en amd64) contra un PulseAudio real y, en Debian, también
-contra un PipeWire real. **Todavía no se ha probado en un teléfono**: los reportes desde equipos reales
-son muy bienvenidos.
+contra un PipeWire real. Se probaron ambas interfaces y el motor en un FuriPhone FLX1s con FuriOS.
+Las pruebas de CPU se hicieron con audio de prueba aislado y el cargador conectado.
 
 ## Contribuir
 

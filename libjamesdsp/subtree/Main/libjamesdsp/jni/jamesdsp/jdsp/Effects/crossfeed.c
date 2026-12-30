@@ -10,16 +10,12 @@ void CrossfeedConstructor(JamesDSPLib *jdsp)
 }
 void CrossfeedDestructor(JamesDSPLib *jdsp)
 {
-	if (jdsp->advXF.conv[0])
-	{
-		FFTConvolver2x4x2Free(jdsp->advXF.conv[0]);
-		FFTConvolver2x4x2Free(jdsp->advXF.conv[1]);
-		FFTConvolver2x4x2Free(jdsp->advXF.conv[2]);
-		free(jdsp->advXF.conv[0]);
-		free(jdsp->advXF.conv[1]);
-		free(jdsp->advXF.conv[2]);
-		jdsp->advXF.conv[0] = 0;
-	}
+    for (int i = 0; i < 3; ++i) {
+        if (!jdsp->advXF.conv[i]) continue;
+        FFTConvolver2x4x2Free(jdsp->advXF.conv[i]);
+        free(jdsp->advXF.conv[i]);
+        jdsp->advXF.conv[i] = NULL;
+    }
 	if (jdsp->advXF.convLong_T_S)
 	{
 		TwoStageFFTConvolver2x4x2Free(jdsp->advXF.convLong_T_S);
@@ -44,18 +40,14 @@ void CrossfeedProcessTwoStageFFTConvolver2x4x2(JamesDSPLib *jdsp, size_t n)
 void CrossfeedEnable(JamesDSPLib *jdsp, char enable)
 {
     jdsp_lock(jdsp);
-	if (jdsp->crossfeedForceRefresh || !jdsp->advXF.conv[0] || !jdsp->advXF.conv[1] || !jdsp->advXF.conv[2] || !jdsp->advXF.convLong_S_S || !jdsp->advXF.convLong_T_S)
-	{
-		CrossfeedDestructor(jdsp);
-		jdsp->advXF.conv[0] = (FFTConvolver2x4x2 *)malloc(sizeof(FFTConvolver2x4x2));
-		FFTConvolver2x4x2Init(jdsp->advXF.conv[0]);
-		FFTConvolver2x4x2LoadImpulseResponse(jdsp->advXF.conv[0], (unsigned int)jdsp->blockSize, jdsp->blobsCh1[0], jdsp->blobsCh2[0], jdsp->blobsCh3[0], jdsp->blobsCh4[0], jdsp->blobsResampledLen);
-		jdsp->advXF.conv[1] = (FFTConvolver2x4x2 *)malloc(sizeof(FFTConvolver2x4x2));
-		FFTConvolver2x4x2Init(jdsp->advXF.conv[1]);
-		FFTConvolver2x4x2LoadImpulseResponse(jdsp->advXF.conv[1], (unsigned int)jdsp->blockSize, jdsp->blobsCh1[1], jdsp->blobsCh2[1], jdsp->blobsCh3[1], jdsp->blobsCh4[1], jdsp->blobsResampledLen);
-		jdsp->advXF.conv[2] = (FFTConvolver2x4x2 *)malloc(sizeof(FFTConvolver2x4x2));
-		FFTConvolver2x4x2Init(jdsp->advXF.conv[2]);
-		FFTConvolver2x4x2LoadImpulseResponse(jdsp->advXF.conv[2], (unsigned int)jdsp->blockSize, jdsp->blobsCh1[2], jdsp->blobsCh2[2], jdsp->blobsCh3[2], jdsp->blobsCh4[2], jdsp->blobsResampledLen);
+    // Only the selected impulse is needed. Reset its history on re-enable.
+    CrossfeedDestructor(jdsp);
+    if (enable && jdsp->advXF.mode >= 2 && jdsp->advXF.mode < 5) {
+        int i = jdsp->advXF.mode - 2;
+		jdsp->advXF.conv[i] = (FFTConvolver2x4x2 *)malloc(sizeof(FFTConvolver2x4x2));
+		FFTConvolver2x4x2Init(jdsp->advXF.conv[i]);
+		FFTConvolver2x4x2LoadImpulseResponse(jdsp->advXF.conv[i], (unsigned int)jdsp->blockSize, jdsp->blobsCh1[i], jdsp->blobsCh2[i], jdsp->blobsCh3[i], jdsp->blobsCh4[i], jdsp->blobsResampledLen);
+    } else if (enable && jdsp->advXF.mode == 5) {
 		unsigned int seg2Len = 0;
 		if (selectConvPartitions(jdsp, jdsp->frameLenSVirResampled, &seg2Len) == 1)
 		{
@@ -72,8 +64,8 @@ void CrossfeedEnable(JamesDSPLib *jdsp, char enable)
 			TwoStageFFTConvolver2x4x2LoadImpulseResponse(jdsp->advXF.convLong_T_S, (unsigned int)jdsp->blockSize, seg2Len, jdsp->hrtfblobsResampled[0], jdsp->hrtfblobsResampled[1], jdsp->hrtfblobsResampled[2], jdsp->hrtfblobsResampled[3], jdsp->frameLenSVirResampled);
 			jdsp->advXF.process = CrossfeedProcessTwoStageFFTConvolver2x4x2;
 		}
-		jdsp->crossfeedForceRefresh = 0;
-	}
+    }
+    jdsp->crossfeedForceRefresh = 0;
 	if (jdsp->advXF.mode < 2)
 	{
 		memset(&jdsp->advXF.bs2b, 0, sizeof(jdsp->advXF.bs2b));
